@@ -9,6 +9,7 @@
 #include "scalehls/Transforms/Estimator.h"
 #include "scalehls/Transforms/Passes.h"
 #include "llvm/Support/MemoryBuffer.h"
+#include <iostream>
 
 using namespace std;
 using namespace mlir;
@@ -646,8 +647,13 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
     // Find the latest arrived successor depending on the current operation.
     for (auto user : op->getUsers()) {
       auto sameLevelUser = getSameLevelDstOp(op, user);
-      opBegin = max(opBegin, getTiming(sameLevelUser).getEnd());
+      // llvm::errs() << "Operation is  " << op->getName() << "\n";
+      // llvm::errs() << "User is  " << user->getName() << "\n";
+      // llvm::errs() << "User at same level: " << *sameLevelUser << "\n";
+      opBegin = max(opBegin, getTiming( sameLevelUser).getEnd());
+      // llvm::errs() << "Operation begin: " << opBegin << "\n";
     }
+
 
     // Loop shouldn't overlap with any other scheduled operations. The rationale
     // here is in Vivado HLS, a loop will always be blocked by other operations
@@ -658,7 +664,7 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
     // Check memory dependencies of the operation and update schedule level.
     for (auto operand : op->getOperands()) {
       if (operand.getType().isa<MemRefType>())
-        // All users of the same memref value has the possibility to share
+        // All users of the same memref value ha`s the possibility to share
         // dependency with the current operation.
         for (auto depOp : operand.getUsers()) {
           // If the depOp has not been scheduled or its schedule level will not
@@ -667,7 +673,6 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
           auto depOpTiming = getTiming(sameLevelDstOp);
           if (!depOpTiming)
             continue;
-
           auto depOpEnd = depOpTiming.getEnd();
           if (depOpEnd <= opBegin || !DT.properlyDominates(op, depOp))
             continue;
@@ -716,12 +721,14 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
             DependenceResult result = checkMemrefAccessDependence(
                 opAccess, depOpAccess, depth, &dependConstrs,
                 /*dependenceComponents=*/nullptr, /*allowRAR=*/true);
-
+            
             if (hasDependence(result)) {
               opBegin = max(opBegin, depOpEnd);
               break;
             }
           }
+          // llvm::errs() << "Operation " << op->getName()
+          //             << " begin updated to " << opBegin << "\n";
         }
     }
 
@@ -736,7 +743,7 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
     // Update the block schedule end and begin.
     if (i == block.rbegin())
       blockBegin = opBegin;
-    else
+    else 
       blockBegin = min(blockBegin, opBegin);
 
     blockEnd = max(blockEnd, opEnd);

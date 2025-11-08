@@ -5,6 +5,10 @@ void test_gemm(float alpha, float beta, float C[N][N], float A[N][N],
   for (int i = 0; i < N; i++) {
     for (int j = 0; j < N; j++) {
       C[i][j] *= beta;
+    }
+  }
+  for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
       for (int k = 0; k < N; k++) {
         C[i][j] += alpha * A[i][k] * B[k][j];
       }

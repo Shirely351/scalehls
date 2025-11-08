@@ -1,4 +1,4 @@
-#define N 32
+#define N 16
 void test_syrk(float alpha, float beta, float C[N][N], float A[N][N]) {
 #pragma scop
   for (int i = 0; i < N; i++) {

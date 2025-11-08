@@ -16,8 +16,8 @@
     "__resource_constr": "Enable resource constraints",
     "resource_constr": true,
     "frequency": "100MHz",
-    "dsp": 220,
-    "bram": 280,
+    "dsp": 240,
+    "bram":280,
     "dsp_usage": {
         "fadd": 2,
         "fmul": 3,
@@ -26,8 +26,8 @@
         "fexp": 7
     },
     "100MHz": {
-        "fadd": 4,
-        "fmul": 3,
+        "fadd": 7,
+        "fmul": 4,
         "fdiv": 15,
         "fcmp": 1,
         "fexp": 8,

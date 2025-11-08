@@ -26,8 +26,8 @@
         "fexp": 7
     },
     "100MHz": {
-        "fadd": 4,
-        "fmul": 3,
+        "fadd": 7,
+        "fmul": 4,
         "fdiv": 15,
         "fcmp": 1,
         "fexp": 8,
