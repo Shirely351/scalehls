@@ -1,0 +1,30 @@
+<pragmas>
+<pragma file="test_3mm_4096.cpp" line="1922" pragmaType="pipeline" parentfunction="test_3mm" off="0" ii="8" rewind="0" style=""/>
+<pragma file="test_3mm_4096.cpp" line="995" pragmaType="pipeline" parentfunction="test_3mm" off="0" ii="8" rewind="0" style=""/>
+<pragma file="test_3mm_4096.cpp" line="68" pragmaType="pipeline" parentfunction="test_3mm" off="0" ii="7" rewind="0" style=""/>
+<pragma file="test_3mm_4096.cpp" line="32" pragmaType="interface" parentfunction="test_3mm" mode="s_axilite" port="" bundle="ctrl" offset="-1" name="" clock="" impl="" register="0"/>
+<pragma file="test_3mm_4096.cpp" line="33" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v0" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="34" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v1" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="35" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v2" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="36" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v3" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="37" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v4" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="38" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v5" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="39" pragmaType="interface" parentfunction="test_3mm" mode="ap_memory" port="v6" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_3mm_4096.cpp" line="41" pragmaType="array_partition" parentfunction="test_3mm" dim="1" factor="16" mode="cyclic" dynamic="0" variable="v0"/>
+<pragma file="test_3mm_4096.cpp" line="42" pragmaType="array_partition" parentfunction="test_3mm" dim="2" factor="8" mode="cyclic" dynamic="0" variable="v0"/>
+<pragma file="test_3mm_4096.cpp" line="43" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v0"/>
+<pragma file="test_3mm_4096.cpp" line="45" pragmaType="array_partition" parentfunction="test_3mm" dim="1" factor="16" mode="cyclic" dynamic="0" variable="v1"/>
+<pragma file="test_3mm_4096.cpp" line="46" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v1"/>
+<pragma file="test_3mm_4096.cpp" line="48" pragmaType="array_partition" parentfunction="test_3mm" dim="2" factor="8" mode="cyclic" dynamic="0" variable="v2"/>
+<pragma file="test_3mm_4096.cpp" line="49" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v2"/>
+<pragma file="test_3mm_4096.cpp" line="51" pragmaType="array_partition" parentfunction="test_3mm" dim="1" factor="8" mode="cyclic" dynamic="0" variable="v3"/>
+<pragma file="test_3mm_4096.cpp" line="52" pragmaType="array_partition" parentfunction="test_3mm" dim="2" factor="16" mode="cyclic" dynamic="0" variable="v3"/>
+<pragma file="test_3mm_4096.cpp" line="53" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v3"/>
+<pragma file="test_3mm_4096.cpp" line="55" pragmaType="array_partition" parentfunction="test_3mm" dim="1" factor="8" mode="cyclic" dynamic="0" variable="v4"/>
+<pragma file="test_3mm_4096.cpp" line="56" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v4"/>
+<pragma file="test_3mm_4096.cpp" line="58" pragmaType="array_partition" parentfunction="test_3mm" dim="2" factor="16" mode="cyclic" dynamic="0" variable="v5"/>
+<pragma file="test_3mm_4096.cpp" line="59" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v5"/>
+<pragma file="test_3mm_4096.cpp" line="61" pragmaType="array_partition" parentfunction="test_3mm" dim="1" factor="16" mode="cyclic" dynamic="0" variable="v6"/>
+<pragma file="test_3mm_4096.cpp" line="62" pragmaType="array_partition" parentfunction="test_3mm" dim="2" factor="8" mode="cyclic" dynamic="0" variable="v6"/>
+<pragma file="test_3mm_4096.cpp" line="63" pragmaType="bind_storage" parentfunction="test_3mm" op="666" impl="25" latency="-1" variable="v6"/>
+</pragmas>

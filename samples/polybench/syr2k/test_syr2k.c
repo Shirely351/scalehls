@@ -1,4 +1,4 @@
-#define N 32
+#define N 4096
 void test_syr2k(float alpha, float beta, float C[N][N], float A[N][N],
                 float B[N][N]) {
 #pragma scop

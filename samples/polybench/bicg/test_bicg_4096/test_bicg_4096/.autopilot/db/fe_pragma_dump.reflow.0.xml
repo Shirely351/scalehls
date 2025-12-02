@@ -1,0 +1,20 @@
+<pragmas>
+<pragma file="test_bicg_4096.cpp" line="55" pragmaType="pipeline" parentfunction="test_bicg" off="0" ii="64" rewind="0" style=""/>
+<pragma file="test_bicg_4096.cpp" line="30" pragmaType="interface" parentfunction="test_bicg" mode="s_axilite" port="" bundle="ctrl" offset="-1" name="" clock="" impl="" register="0"/>
+<pragma file="test_bicg_4096.cpp" line="31" pragmaType="interface" parentfunction="test_bicg" mode="ap_memory" port="v0" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_bicg_4096.cpp" line="32" pragmaType="interface" parentfunction="test_bicg" mode="ap_memory" port="v1" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_bicg_4096.cpp" line="33" pragmaType="interface" parentfunction="test_bicg" mode="ap_memory" port="v2" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_bicg_4096.cpp" line="34" pragmaType="interface" parentfunction="test_bicg" mode="ap_memory" port="v3" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_bicg_4096.cpp" line="35" pragmaType="interface" parentfunction="test_bicg" mode="ap_memory" port="v4" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_bicg_4096.cpp" line="37" pragmaType="array_partition" parentfunction="test_bicg" dim="1" factor="8" mode="cyclic" dynamic="0" variable="v0"/>
+<pragma file="test_bicg_4096.cpp" line="38" pragmaType="array_partition" parentfunction="test_bicg" dim="2" factor="16" mode="cyclic" dynamic="0" variable="v0"/>
+<pragma file="test_bicg_4096.cpp" line="39" pragmaType="bind_storage" parentfunction="test_bicg" op="666" impl="25" latency="-1" variable="v0"/>
+<pragma file="test_bicg_4096.cpp" line="41" pragmaType="array_partition" parentfunction="test_bicg" dim="1" factor="16" mode="cyclic" dynamic="0" variable="v1"/>
+<pragma file="test_bicg_4096.cpp" line="42" pragmaType="bind_storage" parentfunction="test_bicg" op="666" impl="25" latency="-1" variable="v1"/>
+<pragma file="test_bicg_4096.cpp" line="44" pragmaType="array_partition" parentfunction="test_bicg" dim="1" factor="8" mode="cyclic" dynamic="0" variable="v2"/>
+<pragma file="test_bicg_4096.cpp" line="45" pragmaType="bind_storage" parentfunction="test_bicg" op="666" impl="25" latency="-1" variable="v2"/>
+<pragma file="test_bicg_4096.cpp" line="47" pragmaType="array_partition" parentfunction="test_bicg" dim="1" factor="16" mode="cyclic" dynamic="0" variable="v3"/>
+<pragma file="test_bicg_4096.cpp" line="48" pragmaType="bind_storage" parentfunction="test_bicg" op="666" impl="25" latency="-1" variable="v3"/>
+<pragma file="test_bicg_4096.cpp" line="50" pragmaType="array_partition" parentfunction="test_bicg" dim="1" factor="8" mode="cyclic" dynamic="0" variable="v4"/>
+<pragma file="test_bicg_4096.cpp" line="51" pragmaType="bind_storage" parentfunction="test_bicg" op="666" impl="25" latency="-1" variable="v4"/>
+</pragmas>

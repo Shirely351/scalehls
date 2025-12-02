@@ -1,0 +1,1333 @@
+
+
+================================================================
+== Synthesis Summary Report of 'test_gesummv'
+================================================================
++ General Information: 
+    * Date:           Tue Nov 25 15:57:26 2025
+    * Version:        2022.2 (Build 3670227 on Oct 13 2022)
+    * Project:        test_gesummv_4096
+    * Solution:       test_gesummv_4096 (Vivado IP Flow Target)
+    * Product family: artix7
+    * Target device:  xc7a100t-csg324-1
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +------------------------------------+------+------+---------+-----------+----------+---------+--------+----------+------+-----------+-------------+-------------+-----+
+    |               Modules              | Issue|      | Latency |  Latency  | Iteration|         |  Trip  |          |      |           |             |             |     |
+    |               & Loops              | Type | Slack| (cycles)|    (ns)   |  Latency | Interval|  Count | Pipelined| BRAM |    DSP    |      FF     |     LUT     | URAM|
+    +------------------------------------+------+------+---------+-----------+----------+---------+--------+----------+------+-----------+-------------+-------------+-----+
+    |+ test_gesummv                      |     -|  0.58|  1179729|  1.180e+07|         -|  1179730|       -|        no|     -|  158 (65%)|  56875 (44%)|  25376 (40%)|    -|
+    | o VITIS_LOOP_58_1_VITIS_LOOP_59_2  |     -|  7.30|  1179727|  1.180e+07|        89|        9|  131072|       yes|     -|          -|            -|            -|    -|
+    +------------------------------------+------+------+---------+-----------+----------+---------+--------+----------+------+-----------+-------------+-------------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 5             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL     | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER     | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER   | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR   | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | v0       | 0x10   | 32    | W      | Data signal of v0                |                                                                      |
+| s_axi_ctrl | v1       | 0x18   | 32    | W      | Data signal of v1                |                                                                      |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* BRAM
++---------------+------------+---------------+
+| Interface     | Data Width | Address Width |
++---------------+------------+---------------+
+| v2_0_0_PORTA  | 32         | 32            |
+| v2_0_1_PORTA  | 32         | 32            |
+| v2_0_2_PORTA  | 32         | 32            |
+| v2_0_3_PORTA  | 32         | 32            |
+| v2_0_4_PORTA  | 32         | 32            |
+| v2_0_5_PORTA  | 32         | 32            |
+| v2_0_6_PORTA  | 32         | 32            |
+| v2_0_7_PORTA  | 32         | 32            |
+| v2_10_0_PORTA | 32         | 32            |
+| v2_10_1_PORTA | 32         | 32            |
+| v2_10_2_PORTA | 32         | 32            |
+| v2_10_3_PORTA | 32         | 32            |
+| v2_10_4_PORTA | 32         | 32            |
+| v2_10_5_PORTA | 32         | 32            |
+| v2_10_6_PORTA | 32         | 32            |
+| v2_10_7_PORTA | 32         | 32            |
+| v2_11_0_PORTA | 32         | 32            |
+| v2_11_1_PORTA | 32         | 32            |
+| v2_11_2_PORTA | 32         | 32            |
+| v2_11_3_PORTA | 32         | 32            |
+| v2_11_4_PORTA | 32         | 32            |
+| v2_11_5_PORTA | 32         | 32            |
+| v2_11_6_PORTA | 32         | 32            |
+| v2_11_7_PORTA | 32         | 32            |
+| v2_12_0_PORTA | 32         | 32            |
+| v2_12_1_PORTA | 32         | 32            |
+| v2_12_2_PORTA | 32         | 32            |
+| v2_12_3_PORTA | 32         | 32            |
+| v2_12_4_PORTA | 32         | 32            |
+| v2_12_5_PORTA | 32         | 32            |
+| v2_12_6_PORTA | 32         | 32            |
+| v2_12_7_PORTA | 32         | 32            |
+| v2_13_0_PORTA | 32         | 32            |
+| v2_13_1_PORTA | 32         | 32            |
+| v2_13_2_PORTA | 32         | 32            |
+| v2_13_3_PORTA | 32         | 32            |
+| v2_13_4_PORTA | 32         | 32            |
+| v2_13_5_PORTA | 32         | 32            |
+| v2_13_6_PORTA | 32         | 32            |
+| v2_13_7_PORTA | 32         | 32            |
+| v2_14_0_PORTA | 32         | 32            |
+| v2_14_1_PORTA | 32         | 32            |
+| v2_14_2_PORTA | 32         | 32            |
+| v2_14_3_PORTA | 32         | 32            |
+| v2_14_4_PORTA | 32         | 32            |
+| v2_14_5_PORTA | 32         | 32            |
+| v2_14_6_PORTA | 32         | 32            |
+| v2_14_7_PORTA | 32         | 32            |
+| v2_15_0_PORTA | 32         | 32            |
+| v2_15_1_PORTA | 32         | 32            |
+| v2_15_2_PORTA | 32         | 32            |
+| v2_15_3_PORTA | 32         | 32            |
+| v2_15_4_PORTA | 32         | 32            |
+| v2_15_5_PORTA | 32         | 32            |
+| v2_15_6_PORTA | 32         | 32            |
+| v2_15_7_PORTA | 32         | 32            |
+| v2_1_0_PORTA  | 32         | 32            |
+| v2_1_1_PORTA  | 32         | 32            |
+| v2_1_2_PORTA  | 32         | 32            |
+| v2_1_3_PORTA  | 32         | 32            |
+| v2_1_4_PORTA  | 32         | 32            |
+| v2_1_5_PORTA  | 32         | 32            |
+| v2_1_6_PORTA  | 32         | 32            |
+| v2_1_7_PORTA  | 32         | 32            |
+| v2_2_0_PORTA  | 32         | 32            |
+| v2_2_1_PORTA  | 32         | 32            |
+| v2_2_2_PORTA  | 32         | 32            |
+| v2_2_3_PORTA  | 32         | 32            |
+| v2_2_4_PORTA  | 32         | 32            |
+| v2_2_5_PORTA  | 32         | 32            |
+| v2_2_6_PORTA  | 32         | 32            |
+| v2_2_7_PORTA  | 32         | 32            |
+| v2_3_0_PORTA  | 32         | 32            |
+| v2_3_1_PORTA  | 32         | 32            |
+| v2_3_2_PORTA  | 32         | 32            |
+| v2_3_3_PORTA  | 32         | 32            |
+| v2_3_4_PORTA  | 32         | 32            |
+| v2_3_5_PORTA  | 32         | 32            |
+| v2_3_6_PORTA  | 32         | 32            |
+| v2_3_7_PORTA  | 32         | 32            |
+| v2_4_0_PORTA  | 32         | 32            |
+| v2_4_1_PORTA  | 32         | 32            |
+| v2_4_2_PORTA  | 32         | 32            |
+| v2_4_3_PORTA  | 32         | 32            |
+| v2_4_4_PORTA  | 32         | 32            |
+| v2_4_5_PORTA  | 32         | 32            |
+| v2_4_6_PORTA  | 32         | 32            |
+| v2_4_7_PORTA  | 32         | 32            |
+| v2_5_0_PORTA  | 32         | 32            |
+| v2_5_1_PORTA  | 32         | 32            |
+| v2_5_2_PORTA  | 32         | 32            |
+| v2_5_3_PORTA  | 32         | 32            |
+| v2_5_4_PORTA  | 32         | 32            |
+| v2_5_5_PORTA  | 32         | 32            |
+| v2_5_6_PORTA  | 32         | 32            |
+| v2_5_7_PORTA  | 32         | 32            |
+| v2_6_0_PORTA  | 32         | 32            |
+| v2_6_1_PORTA  | 32         | 32            |
+| v2_6_2_PORTA  | 32         | 32            |
+| v2_6_3_PORTA  | 32         | 32            |
+| v2_6_4_PORTA  | 32         | 32            |
+| v2_6_5_PORTA  | 32         | 32            |
+| v2_6_6_PORTA  | 32         | 32            |
+| v2_6_7_PORTA  | 32         | 32            |
+| v2_7_0_PORTA  | 32         | 32            |
+| v2_7_1_PORTA  | 32         | 32            |
+| v2_7_2_PORTA  | 32         | 32            |
+| v2_7_3_PORTA  | 32         | 32            |
+| v2_7_4_PORTA  | 32         | 32            |
+| v2_7_5_PORTA  | 32         | 32            |
+| v2_7_6_PORTA  | 32         | 32            |
+| v2_7_7_PORTA  | 32         | 32            |
+| v2_8_0_PORTA  | 32         | 32            |
+| v2_8_1_PORTA  | 32         | 32            |
+| v2_8_2_PORTA  | 32         | 32            |
+| v2_8_3_PORTA  | 32         | 32            |
+| v2_8_4_PORTA  | 32         | 32            |
+| v2_8_5_PORTA  | 32         | 32            |
+| v2_8_6_PORTA  | 32         | 32            |
+| v2_8_7_PORTA  | 32         | 32            |
+| v2_9_0_PORTA  | 32         | 32            |
+| v2_9_1_PORTA  | 32         | 32            |
+| v2_9_2_PORTA  | 32         | 32            |
+| v2_9_3_PORTA  | 32         | 32            |
+| v2_9_4_PORTA  | 32         | 32            |
+| v2_9_5_PORTA  | 32         | 32            |
+| v2_9_6_PORTA  | 32         | 32            |
+| v2_9_7_PORTA  | 32         | 32            |
+| v3_0_0_PORTA  | 32         | 32            |
+| v3_0_1_PORTA  | 32         | 32            |
+| v3_0_2_PORTA  | 32         | 32            |
+| v3_0_3_PORTA  | 32         | 32            |
+| v3_0_4_PORTA  | 32         | 32            |
+| v3_0_5_PORTA  | 32         | 32            |
+| v3_0_6_PORTA  | 32         | 32            |
+| v3_0_7_PORTA  | 32         | 32            |
+| v3_10_0_PORTA | 32         | 32            |
+| v3_10_1_PORTA | 32         | 32            |
+| v3_10_2_PORTA | 32         | 32            |
+| v3_10_3_PORTA | 32         | 32            |
+| v3_10_4_PORTA | 32         | 32            |
+| v3_10_5_PORTA | 32         | 32            |
+| v3_10_6_PORTA | 32         | 32            |
+| v3_10_7_PORTA | 32         | 32            |
+| v3_11_0_PORTA | 32         | 32            |
+| v3_11_1_PORTA | 32         | 32            |
+| v3_11_2_PORTA | 32         | 32            |
+| v3_11_3_PORTA | 32         | 32            |
+| v3_11_4_PORTA | 32         | 32            |
+| v3_11_5_PORTA | 32         | 32            |
+| v3_11_6_PORTA | 32         | 32            |
+| v3_11_7_PORTA | 32         | 32            |
+| v3_12_0_PORTA | 32         | 32            |
+| v3_12_1_PORTA | 32         | 32            |
+| v3_12_2_PORTA | 32         | 32            |
+| v3_12_3_PORTA | 32         | 32            |
+| v3_12_4_PORTA | 32         | 32            |
+| v3_12_5_PORTA | 32         | 32            |
+| v3_12_6_PORTA | 32         | 32            |
+| v3_12_7_PORTA | 32         | 32            |
+| v3_13_0_PORTA | 32         | 32            |
+| v3_13_1_PORTA | 32         | 32            |
+| v3_13_2_PORTA | 32         | 32            |
+| v3_13_3_PORTA | 32         | 32            |
+| v3_13_4_PORTA | 32         | 32            |
+| v3_13_5_PORTA | 32         | 32            |
+| v3_13_6_PORTA | 32         | 32            |
+| v3_13_7_PORTA | 32         | 32            |
+| v3_14_0_PORTA | 32         | 32            |
+| v3_14_1_PORTA | 32         | 32            |
+| v3_14_2_PORTA | 32         | 32            |
+| v3_14_3_PORTA | 32         | 32            |
+| v3_14_4_PORTA | 32         | 32            |
+| v3_14_5_PORTA | 32         | 32            |
+| v3_14_6_PORTA | 32         | 32            |
+| v3_14_7_PORTA | 32         | 32            |
+| v3_15_0_PORTA | 32         | 32            |
+| v3_15_1_PORTA | 32         | 32            |
+| v3_15_2_PORTA | 32         | 32            |
+| v3_15_3_PORTA | 32         | 32            |
+| v3_15_4_PORTA | 32         | 32            |
+| v3_15_5_PORTA | 32         | 32            |
+| v3_15_6_PORTA | 32         | 32            |
+| v3_15_7_PORTA | 32         | 32            |
+| v3_1_0_PORTA  | 32         | 32            |
+| v3_1_1_PORTA  | 32         | 32            |
+| v3_1_2_PORTA  | 32         | 32            |
+| v3_1_3_PORTA  | 32         | 32            |
+| v3_1_4_PORTA  | 32         | 32            |
+| v3_1_5_PORTA  | 32         | 32            |
+| v3_1_6_PORTA  | 32         | 32            |
+| v3_1_7_PORTA  | 32         | 32            |
+| v3_2_0_PORTA  | 32         | 32            |
+| v3_2_1_PORTA  | 32         | 32            |
+| v3_2_2_PORTA  | 32         | 32            |
+| v3_2_3_PORTA  | 32         | 32            |
+| v3_2_4_PORTA  | 32         | 32            |
+| v3_2_5_PORTA  | 32         | 32            |
+| v3_2_6_PORTA  | 32         | 32            |
+| v3_2_7_PORTA  | 32         | 32            |
+| v3_3_0_PORTA  | 32         | 32            |
+| v3_3_1_PORTA  | 32         | 32            |
+| v3_3_2_PORTA  | 32         | 32            |
+| v3_3_3_PORTA  | 32         | 32            |
+| v3_3_4_PORTA  | 32         | 32            |
+| v3_3_5_PORTA  | 32         | 32            |
+| v3_3_6_PORTA  | 32         | 32            |
+| v3_3_7_PORTA  | 32         | 32            |
+| v3_4_0_PORTA  | 32         | 32            |
+| v3_4_1_PORTA  | 32         | 32            |
+| v3_4_2_PORTA  | 32         | 32            |
+| v3_4_3_PORTA  | 32         | 32            |
+| v3_4_4_PORTA  | 32         | 32            |
+| v3_4_5_PORTA  | 32         | 32            |
+| v3_4_6_PORTA  | 32         | 32            |
+| v3_4_7_PORTA  | 32         | 32            |
+| v3_5_0_PORTA  | 32         | 32            |
+| v3_5_1_PORTA  | 32         | 32            |
+| v3_5_2_PORTA  | 32         | 32            |
+| v3_5_3_PORTA  | 32         | 32            |
+| v3_5_4_PORTA  | 32         | 32            |
+| v3_5_5_PORTA  | 32         | 32            |
+| v3_5_6_PORTA  | 32         | 32            |
+| v3_5_7_PORTA  | 32         | 32            |
+| v3_6_0_PORTA  | 32         | 32            |
+| v3_6_1_PORTA  | 32         | 32            |
+| v3_6_2_PORTA  | 32         | 32            |
+| v3_6_3_PORTA  | 32         | 32            |
+| v3_6_4_PORTA  | 32         | 32            |
+| v3_6_5_PORTA  | 32         | 32            |
+| v3_6_6_PORTA  | 32         | 32            |
+| v3_6_7_PORTA  | 32         | 32            |
+| v3_7_0_PORTA  | 32         | 32            |
+| v3_7_1_PORTA  | 32         | 32            |
+| v3_7_2_PORTA  | 32         | 32            |
+| v3_7_3_PORTA  | 32         | 32            |
+| v3_7_4_PORTA  | 32         | 32            |
+| v3_7_5_PORTA  | 32         | 32            |
+| v3_7_6_PORTA  | 32         | 32            |
+| v3_7_7_PORTA  | 32         | 32            |
+| v3_8_0_PORTA  | 32         | 32            |
+| v3_8_1_PORTA  | 32         | 32            |
+| v3_8_2_PORTA  | 32         | 32            |
+| v3_8_3_PORTA  | 32         | 32            |
+| v3_8_4_PORTA  | 32         | 32            |
+| v3_8_5_PORTA  | 32         | 32            |
+| v3_8_6_PORTA  | 32         | 32            |
+| v3_8_7_PORTA  | 32         | 32            |
+| v3_9_0_PORTA  | 32         | 32            |
+| v3_9_1_PORTA  | 32         | 32            |
+| v3_9_2_PORTA  | 32         | 32            |
+| v3_9_3_PORTA  | 32         | 32            |
+| v3_9_4_PORTA  | 32         | 32            |
+| v3_9_5_PORTA  | 32         | 32            |
+| v3_9_6_PORTA  | 32         | 32            |
+| v3_9_7_PORTA  | 32         | 32            |
+| v4_0_PORTA    | 32         | 32            |
+| v4_0_PORTB    | 32         | 32            |
+| v4_10_PORTA   | 32         | 32            |
+| v4_10_PORTB   | 32         | 32            |
+| v4_11_PORTA   | 32         | 32            |
+| v4_11_PORTB   | 32         | 32            |
+| v4_12_PORTA   | 32         | 32            |
+| v4_12_PORTB   | 32         | 32            |
+| v4_13_PORTA   | 32         | 32            |
+| v4_13_PORTB   | 32         | 32            |
+| v4_14_PORTA   | 32         | 32            |
+| v4_14_PORTB   | 32         | 32            |
+| v4_15_PORTA   | 32         | 32            |
+| v4_1_PORTA    | 32         | 32            |
+| v4_1_PORTB    | 32         | 32            |
+| v4_2_PORTA    | 32         | 32            |
+| v4_2_PORTB    | 32         | 32            |
+| v4_3_PORTA    | 32         | 32            |
+| v4_3_PORTB    | 32         | 32            |
+| v4_4_PORTA    | 32         | 32            |
+| v4_4_PORTB    | 32         | 32            |
+| v4_5_PORTA    | 32         | 32            |
+| v4_5_PORTB    | 32         | 32            |
+| v4_6_PORTA    | 32         | 32            |
+| v4_6_PORTB    | 32         | 32            |
+| v4_7_PORTA    | 32         | 32            |
+| v4_7_PORTB    | 32         | 32            |
+| v4_8_PORTA    | 32         | 32            |
+| v4_8_PORTB    | 32         | 32            |
+| v4_9_PORTA    | 32         | 32            |
+| v4_9_PORTB    | 32         | 32            |
+| v5_0_PORTA    | 32         | 32            |
+| v5_1_PORTA    | 32         | 32            |
+| v5_2_PORTA    | 32         | 32            |
+| v5_3_PORTA    | 32         | 32            |
+| v5_4_PORTA    | 32         | 32            |
+| v5_5_PORTA    | 32         | 32            |
+| v5_6_PORTA    | 32         | 32            |
+| v5_7_PORTA    | 32         | 32            |
+| v6_0_PORTA    | 32         | 32            |
+| v6_10_PORTA   | 32         | 32            |
+| v6_11_PORTA   | 32         | 32            |
+| v6_12_PORTA   | 32         | 32            |
+| v6_13_PORTA   | 32         | 32            |
+| v6_14_PORTA   | 32         | 32            |
+| v6_15_PORTA   | 32         | 32            |
+| v6_1_PORTA    | 32         | 32            |
+| v6_2_PORTA    | 32         | 32            |
+| v6_3_PORTA    | 32         | 32            |
+| v6_4_PORTA    | 32         | 32            |
+| v6_5_PORTA    | 32         | 32            |
+| v6_6_PORTA    | 32         | 32            |
+| v6_7_PORTA    | 32         | 32            |
+| v6_8_PORTA    | 32         | 32            |
+| v6_9_PORTA    | 32         | 32            |
++---------------+------------+---------------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+----------+
+| Argument | Direction | Datatype |
++----------+-----------+----------+
+| v0       | in        | float    |
+| v1       | in        | float    |
+| v2       | in        | float*   |
+| v3       | in        | float*   |
+| v4       | inout     | float*   |
+| v5       | in        | float*   |
+| v6       | inout     | float*   |
++----------+-----------+----------+
+
+* SW-to-HW Mapping
++----------+---------------+-----------+------------------------------+
+| Argument | HW Interface  | HW Type   | HW Info                      |
++----------+---------------+-----------+------------------------------+
+| v0       | s_axi_ctrl    | register  | name=v0 offset=0x10 range=32 |
+| v1       | s_axi_ctrl    | register  | name=v1 offset=0x18 range=32 |
+| v2       | v2_0_0_PORTA  | interface |                              |
+| v2       | v2_0_1_PORTA  | interface |                              |
+| v2       | v2_0_2_PORTA  | interface |                              |
+| v2       | v2_0_3_PORTA  | interface |                              |
+| v2       | v2_0_4_PORTA  | interface |                              |
+| v2       | v2_0_5_PORTA  | interface |                              |
+| v2       | v2_0_6_PORTA  | interface |                              |
+| v2       | v2_0_7_PORTA  | interface |                              |
+| v2       | v2_1_0_PORTA  | interface |                              |
+| v2       | v2_1_1_PORTA  | interface |                              |
+| v2       | v2_1_2_PORTA  | interface |                              |
+| v2       | v2_1_3_PORTA  | interface |                              |
+| v2       | v2_1_4_PORTA  | interface |                              |
+| v2       | v2_1_5_PORTA  | interface |                              |
+| v2       | v2_1_6_PORTA  | interface |                              |
+| v2       | v2_1_7_PORTA  | interface |                              |
+| v2       | v2_2_0_PORTA  | interface |                              |
+| v2       | v2_2_1_PORTA  | interface |                              |
+| v2       | v2_2_2_PORTA  | interface |                              |
+| v2       | v2_2_3_PORTA  | interface |                              |
+| v2       | v2_2_4_PORTA  | interface |                              |
+| v2       | v2_2_5_PORTA  | interface |                              |
+| v2       | v2_2_6_PORTA  | interface |                              |
+| v2       | v2_2_7_PORTA  | interface |                              |
+| v2       | v2_3_0_PORTA  | interface |                              |
+| v2       | v2_3_1_PORTA  | interface |                              |
+| v2       | v2_3_2_PORTA  | interface |                              |
+| v2       | v2_3_3_PORTA  | interface |                              |
+| v2       | v2_3_4_PORTA  | interface |                              |
+| v2       | v2_3_5_PORTA  | interface |                              |
+| v2       | v2_3_6_PORTA  | interface |                              |
+| v2       | v2_3_7_PORTA  | interface |                              |
+| v2       | v2_4_0_PORTA  | interface |                              |
+| v2       | v2_4_1_PORTA  | interface |                              |
+| v2       | v2_4_2_PORTA  | interface |                              |
+| v2       | v2_4_3_PORTA  | interface |                              |
+| v2       | v2_4_4_PORTA  | interface |                              |
+| v2       | v2_4_5_PORTA  | interface |                              |
+| v2       | v2_4_6_PORTA  | interface |                              |
+| v2       | v2_4_7_PORTA  | interface |                              |
+| v2       | v2_5_0_PORTA  | interface |                              |
+| v2       | v2_5_1_PORTA  | interface |                              |
+| v2       | v2_5_2_PORTA  | interface |                              |
+| v2       | v2_5_3_PORTA  | interface |                              |
+| v2       | v2_5_4_PORTA  | interface |                              |
+| v2       | v2_5_5_PORTA  | interface |                              |
+| v2       | v2_5_6_PORTA  | interface |                              |
+| v2       | v2_5_7_PORTA  | interface |                              |
+| v2       | v2_6_0_PORTA  | interface |                              |
+| v2       | v2_6_1_PORTA  | interface |                              |
+| v2       | v2_6_2_PORTA  | interface |                              |
+| v2       | v2_6_3_PORTA  | interface |                              |
+| v2       | v2_6_4_PORTA  | interface |                              |
+| v2       | v2_6_5_PORTA  | interface |                              |
+| v2       | v2_6_6_PORTA  | interface |                              |
+| v2       | v2_6_7_PORTA  | interface |                              |
+| v2       | v2_7_0_PORTA  | interface |                              |
+| v2       | v2_7_1_PORTA  | interface |                              |
+| v2       | v2_7_2_PORTA  | interface |                              |
+| v2       | v2_7_3_PORTA  | interface |                              |
+| v2       | v2_7_4_PORTA  | interface |                              |
+| v2       | v2_7_5_PORTA  | interface |                              |
+| v2       | v2_7_6_PORTA  | interface |                              |
+| v2       | v2_7_7_PORTA  | interface |                              |
+| v2       | v2_8_0_PORTA  | interface |                              |
+| v2       | v2_8_1_PORTA  | interface |                              |
+| v2       | v2_8_2_PORTA  | interface |                              |
+| v2       | v2_8_3_PORTA  | interface |                              |
+| v2       | v2_8_4_PORTA  | interface |                              |
+| v2       | v2_8_5_PORTA  | interface |                              |
+| v2       | v2_8_6_PORTA  | interface |                              |
+| v2       | v2_8_7_PORTA  | interface |                              |
+| v2       | v2_9_0_PORTA  | interface |                              |
+| v2       | v2_9_1_PORTA  | interface |                              |
+| v2       | v2_9_2_PORTA  | interface |                              |
+| v2       | v2_9_3_PORTA  | interface |                              |
+| v2       | v2_9_4_PORTA  | interface |                              |
+| v2       | v2_9_5_PORTA  | interface |                              |
+| v2       | v2_9_6_PORTA  | interface |                              |
+| v2       | v2_9_7_PORTA  | interface |                              |
+| v2       | v2_10_0_PORTA | interface |                              |
+| v2       | v2_10_1_PORTA | interface |                              |
+| v2       | v2_10_2_PORTA | interface |                              |
+| v2       | v2_10_3_PORTA | interface |                              |
+| v2       | v2_10_4_PORTA | interface |                              |
+| v2       | v2_10_5_PORTA | interface |                              |
+| v2       | v2_10_6_PORTA | interface |                              |
+| v2       | v2_10_7_PORTA | interface |                              |
+| v2       | v2_11_0_PORTA | interface |                              |
+| v2       | v2_11_1_PORTA | interface |                              |
+| v2       | v2_11_2_PORTA | interface |                              |
+| v2       | v2_11_3_PORTA | interface |                              |
+| v2       | v2_11_4_PORTA | interface |                              |
+| v2       | v2_11_5_PORTA | interface |                              |
+| v2       | v2_11_6_PORTA | interface |                              |
+| v2       | v2_11_7_PORTA | interface |                              |
+| v2       | v2_12_0_PORTA | interface |                              |
+| v2       | v2_12_1_PORTA | interface |                              |
+| v2       | v2_12_2_PORTA | interface |                              |
+| v2       | v2_12_3_PORTA | interface |                              |
+| v2       | v2_12_4_PORTA | interface |                              |
+| v2       | v2_12_5_PORTA | interface |                              |
+| v2       | v2_12_6_PORTA | interface |                              |
+| v2       | v2_12_7_PORTA | interface |                              |
+| v2       | v2_13_0_PORTA | interface |                              |
+| v2       | v2_13_1_PORTA | interface |                              |
+| v2       | v2_13_2_PORTA | interface |                              |
+| v2       | v2_13_3_PORTA | interface |                              |
+| v2       | v2_13_4_PORTA | interface |                              |
+| v2       | v2_13_5_PORTA | interface |                              |
+| v2       | v2_13_6_PORTA | interface |                              |
+| v2       | v2_13_7_PORTA | interface |                              |
+| v2       | v2_14_0_PORTA | interface |                              |
+| v2       | v2_14_1_PORTA | interface |                              |
+| v2       | v2_14_2_PORTA | interface |                              |
+| v2       | v2_14_3_PORTA | interface |                              |
+| v2       | v2_14_4_PORTA | interface |                              |
+| v2       | v2_14_5_PORTA | interface |                              |
+| v2       | v2_14_6_PORTA | interface |                              |
+| v2       | v2_14_7_PORTA | interface |                              |
+| v2       | v2_15_0_PORTA | interface |                              |
+| v2       | v2_15_1_PORTA | interface |                              |
+| v2       | v2_15_2_PORTA | interface |                              |
+| v2       | v2_15_3_PORTA | interface |                              |
+| v2       | v2_15_4_PORTA | interface |                              |
+| v2       | v2_15_5_PORTA | interface |                              |
+| v2       | v2_15_6_PORTA | interface |                              |
+| v2       | v2_15_7_PORTA | interface |                              |
+| v3       | v3_0_0_PORTA  | interface |                              |
+| v3       | v3_0_1_PORTA  | interface |                              |
+| v3       | v3_0_2_PORTA  | interface |                              |
+| v3       | v3_0_3_PORTA  | interface |                              |
+| v3       | v3_0_4_PORTA  | interface |                              |
+| v3       | v3_0_5_PORTA  | interface |                              |
+| v3       | v3_0_6_PORTA  | interface |                              |
+| v3       | v3_0_7_PORTA  | interface |                              |
+| v3       | v3_1_0_PORTA  | interface |                              |
+| v3       | v3_1_1_PORTA  | interface |                              |
+| v3       | v3_1_2_PORTA  | interface |                              |
+| v3       | v3_1_3_PORTA  | interface |                              |
+| v3       | v3_1_4_PORTA  | interface |                              |
+| v3       | v3_1_5_PORTA  | interface |                              |
+| v3       | v3_1_6_PORTA  | interface |                              |
+| v3       | v3_1_7_PORTA  | interface |                              |
+| v3       | v3_2_0_PORTA  | interface |                              |
+| v3       | v3_2_1_PORTA  | interface |                              |
+| v3       | v3_2_2_PORTA  | interface |                              |
+| v3       | v3_2_3_PORTA  | interface |                              |
+| v3       | v3_2_4_PORTA  | interface |                              |
+| v3       | v3_2_5_PORTA  | interface |                              |
+| v3       | v3_2_6_PORTA  | interface |                              |
+| v3       | v3_2_7_PORTA  | interface |                              |
+| v3       | v3_3_0_PORTA  | interface |                              |
+| v3       | v3_3_1_PORTA  | interface |                              |
+| v3       | v3_3_2_PORTA  | interface |                              |
+| v3       | v3_3_3_PORTA  | interface |                              |
+| v3       | v3_3_4_PORTA  | interface |                              |
+| v3       | v3_3_5_PORTA  | interface |                              |
+| v3       | v3_3_6_PORTA  | interface |                              |
+| v3       | v3_3_7_PORTA  | interface |                              |
+| v3       | v3_4_0_PORTA  | interface |                              |
+| v3       | v3_4_1_PORTA  | interface |                              |
+| v3       | v3_4_2_PORTA  | interface |                              |
+| v3       | v3_4_3_PORTA  | interface |                              |
+| v3       | v3_4_4_PORTA  | interface |                              |
+| v3       | v3_4_5_PORTA  | interface |                              |
+| v3       | v3_4_6_PORTA  | interface |                              |
+| v3       | v3_4_7_PORTA  | interface |                              |
+| v3       | v3_5_0_PORTA  | interface |                              |
+| v3       | v3_5_1_PORTA  | interface |                              |
+| v3       | v3_5_2_PORTA  | interface |                              |
+| v3       | v3_5_3_PORTA  | interface |                              |
+| v3       | v3_5_4_PORTA  | interface |                              |
+| v3       | v3_5_5_PORTA  | interface |                              |
+| v3       | v3_5_6_PORTA  | interface |                              |
+| v3       | v3_5_7_PORTA  | interface |                              |
+| v3       | v3_6_0_PORTA  | interface |                              |
+| v3       | v3_6_1_PORTA  | interface |                              |
+| v3       | v3_6_2_PORTA  | interface |                              |
+| v3       | v3_6_3_PORTA  | interface |                              |
+| v3       | v3_6_4_PORTA  | interface |                              |
+| v3       | v3_6_5_PORTA  | interface |                              |
+| v3       | v3_6_6_PORTA  | interface |                              |
+| v3       | v3_6_7_PORTA  | interface |                              |
+| v3       | v3_7_0_PORTA  | interface |                              |
+| v3       | v3_7_1_PORTA  | interface |                              |
+| v3       | v3_7_2_PORTA  | interface |                              |
+| v3       | v3_7_3_PORTA  | interface |                              |
+| v3       | v3_7_4_PORTA  | interface |                              |
+| v3       | v3_7_5_PORTA  | interface |                              |
+| v3       | v3_7_6_PORTA  | interface |                              |
+| v3       | v3_7_7_PORTA  | interface |                              |
+| v3       | v3_8_0_PORTA  | interface |                              |
+| v3       | v3_8_1_PORTA  | interface |                              |
+| v3       | v3_8_2_PORTA  | interface |                              |
+| v3       | v3_8_3_PORTA  | interface |                              |
+| v3       | v3_8_4_PORTA  | interface |                              |
+| v3       | v3_8_5_PORTA  | interface |                              |
+| v3       | v3_8_6_PORTA  | interface |                              |
+| v3       | v3_8_7_PORTA  | interface |                              |
+| v3       | v3_9_0_PORTA  | interface |                              |
+| v3       | v3_9_1_PORTA  | interface |                              |
+| v3       | v3_9_2_PORTA  | interface |                              |
+| v3       | v3_9_3_PORTA  | interface |                              |
+| v3       | v3_9_4_PORTA  | interface |                              |
+| v3       | v3_9_5_PORTA  | interface |                              |
+| v3       | v3_9_6_PORTA  | interface |                              |
+| v3       | v3_9_7_PORTA  | interface |                              |
+| v3       | v3_10_0_PORTA | interface |                              |
+| v3       | v3_10_1_PORTA | interface |                              |
+| v3       | v3_10_2_PORTA | interface |                              |
+| v3       | v3_10_3_PORTA | interface |                              |
+| v3       | v3_10_4_PORTA | interface |                              |
+| v3       | v3_10_5_PORTA | interface |                              |
+| v3       | v3_10_6_PORTA | interface |                              |
+| v3       | v3_10_7_PORTA | interface |                              |
+| v3       | v3_11_0_PORTA | interface |                              |
+| v3       | v3_11_1_PORTA | interface |                              |
+| v3       | v3_11_2_PORTA | interface |                              |
+| v3       | v3_11_3_PORTA | interface |                              |
+| v3       | v3_11_4_PORTA | interface |                              |
+| v3       | v3_11_5_PORTA | interface |                              |
+| v3       | v3_11_6_PORTA | interface |                              |
+| v3       | v3_11_7_PORTA | interface |                              |
+| v3       | v3_12_0_PORTA | interface |                              |
+| v3       | v3_12_1_PORTA | interface |                              |
+| v3       | v3_12_2_PORTA | interface |                              |
+| v3       | v3_12_3_PORTA | interface |                              |
+| v3       | v3_12_4_PORTA | interface |                              |
+| v3       | v3_12_5_PORTA | interface |                              |
+| v3       | v3_12_6_PORTA | interface |                              |
+| v3       | v3_12_7_PORTA | interface |                              |
+| v3       | v3_13_0_PORTA | interface |                              |
+| v3       | v3_13_1_PORTA | interface |                              |
+| v3       | v3_13_2_PORTA | interface |                              |
+| v3       | v3_13_3_PORTA | interface |                              |
+| v3       | v3_13_4_PORTA | interface |                              |
+| v3       | v3_13_5_PORTA | interface |                              |
+| v3       | v3_13_6_PORTA | interface |                              |
+| v3       | v3_13_7_PORTA | interface |                              |
+| v3       | v3_14_0_PORTA | interface |                              |
+| v3       | v3_14_1_PORTA | interface |                              |
+| v3       | v3_14_2_PORTA | interface |                              |
+| v3       | v3_14_3_PORTA | interface |                              |
+| v3       | v3_14_4_PORTA | interface |                              |
+| v3       | v3_14_5_PORTA | interface |                              |
+| v3       | v3_14_6_PORTA | interface |                              |
+| v3       | v3_14_7_PORTA | interface |                              |
+| v3       | v3_15_0_PORTA | interface |                              |
+| v3       | v3_15_1_PORTA | interface |                              |
+| v3       | v3_15_2_PORTA | interface |                              |
+| v3       | v3_15_3_PORTA | interface |                              |
+| v3       | v3_15_4_PORTA | interface |                              |
+| v3       | v3_15_5_PORTA | interface |                              |
+| v3       | v3_15_6_PORTA | interface |                              |
+| v3       | v3_15_7_PORTA | interface |                              |
+| v4       | v4_0_PORTA    | interface |                              |
+| v4       | v4_0_PORTB    | interface |                              |
+| v4       | v4_1_PORTA    | interface |                              |
+| v4       | v4_1_PORTB    | interface |                              |
+| v4       | v4_2_PORTA    | interface |                              |
+| v4       | v4_2_PORTB    | interface |                              |
+| v4       | v4_3_PORTA    | interface |                              |
+| v4       | v4_3_PORTB    | interface |                              |
+| v4       | v4_4_PORTA    | interface |                              |
+| v4       | v4_4_PORTB    | interface |                              |
+| v4       | v4_5_PORTA    | interface |                              |
+| v4       | v4_5_PORTB    | interface |                              |
+| v4       | v4_6_PORTA    | interface |                              |
+| v4       | v4_6_PORTB    | interface |                              |
+| v4       | v4_7_PORTA    | interface |                              |
+| v4       | v4_7_PORTB    | interface |                              |
+| v4       | v4_8_PORTA    | interface |                              |
+| v4       | v4_8_PORTB    | interface |                              |
+| v4       | v4_9_PORTA    | interface |                              |
+| v4       | v4_9_PORTB    | interface |                              |
+| v4       | v4_10_PORTA   | interface |                              |
+| v4       | v4_10_PORTB   | interface |                              |
+| v4       | v4_11_PORTA   | interface |                              |
+| v4       | v4_11_PORTB   | interface |                              |
+| v4       | v4_12_PORTA   | interface |                              |
+| v4       | v4_12_PORTB   | interface |                              |
+| v4       | v4_13_PORTA   | interface |                              |
+| v4       | v4_13_PORTB   | interface |                              |
+| v4       | v4_14_PORTA   | interface |                              |
+| v4       | v4_14_PORTB   | interface |                              |
+| v4       | v4_15_PORTA   | interface |                              |
+| v5       | v5_0_PORTA    | interface |                              |
+| v5       | v5_1_PORTA    | interface |                              |
+| v5       | v5_2_PORTA    | interface |                              |
+| v5       | v5_3_PORTA    | interface |                              |
+| v5       | v5_4_PORTA    | interface |                              |
+| v5       | v5_5_PORTA    | interface |                              |
+| v5       | v5_6_PORTA    | interface |                              |
+| v5       | v5_7_PORTA    | interface |                              |
+| v6       | v6_0_PORTA    | interface |                              |
+| v6       | v6_1_PORTA    | interface |                              |
+| v6       | v6_2_PORTA    | interface |                              |
+| v6       | v6_3_PORTA    | interface |                              |
+| v6       | v6_4_PORTA    | interface |                              |
+| v6       | v6_5_PORTA    | interface |                              |
+| v6       | v6_6_PORTA    | interface |                              |
+| v6       | v6_7_PORTA    | interface |                              |
+| v6       | v6_8_PORTA    | interface |                              |
+| v6       | v6_9_PORTA    | interface |                              |
+| v6       | v6_10_PORTA   | interface |                              |
+| v6       | v6_11_PORTA   | interface |                              |
+| v6       | v6_12_PORTA   | interface |                              |
+| v6       | v6_13_PORTA   | interface |                              |
+| v6       | v6_14_PORTA   | interface |                              |
+| v6       | v6_15_PORTA   | interface |                              |
++----------+---------------+-----------+------------------------------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++--------------------------------------+-----+--------+------------+------+---------+---------+
+| Name                                 | DSP | Pragma | Variable   | Op   | Impl    | Latency |
++--------------------------------------+-----+--------+------------+------+---------+---------+
+| + test_gesummv                       | 158 |        |            |      |         |         |
+|   add_ln58_1_fu_4870_p2              | -   |        | add_ln58_1 | add  | fabric  | 0       |
+|   add_ln58_fu_4882_p2                | -   |        | add_ln58   | add  | fabric  | 0       |
+|   add_ln61_fu_4994_p2                | -   |        | add_ln61   | add  | fabric  | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v11        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v13        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v15        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v17        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v21        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v23        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v25        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v27        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v31        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v33        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v35        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v37        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v41        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v43        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v45        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v47        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v51        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v53        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v55        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v57        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v61        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v63        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v65        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v67        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v71        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v73        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v75        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v77        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v81        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v83        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v85        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v87        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v91        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v93        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v95        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v97        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v101       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v103       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v105       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v107       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v111       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v113       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v115       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v117       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v121       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v123       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v125       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v127       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v131       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v133       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v135       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v137       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v141       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v143       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v145       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v147       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v151       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v153       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v155       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v157       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v161       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v163       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v165       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v167       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v172       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v173       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v175       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v176       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v180       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v181       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v183       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v184       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v188       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v189       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v191       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v192       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v196       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v197       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v199       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v200       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v204       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v205       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v207       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v208       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v212       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v213       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v215       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v216       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v220       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v221       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v223       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v224       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v228       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v229       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v231       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v232       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v236       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v237       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v239       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v240       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v244       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v245       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v247       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v248       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v252       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v253       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v255       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v256       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v260       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v261       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v263       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v264       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v268       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v269       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v271       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v272       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v276       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v277       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v279       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v280       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v284       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v285       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v287       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v288       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v292       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v293       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v295       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v296       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v301       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v302       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v304       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v305       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v309       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v310       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v312       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v313       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v317       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v318       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v320       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v321       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v325       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v326       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v328       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v329       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v333       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v334       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v336       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v337       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v341       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v342       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v344       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v345       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v349       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v350       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v352       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v353       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v357       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v358       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v360       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v361       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v365       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v366       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v368       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v369       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v373       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v374       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v376       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v377       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v381       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v382       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v384       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v385       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v389       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v390       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v392       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v393       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v397       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v398       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v400       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v401       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v405       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v406       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v408       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v409       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v413       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v414       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v416       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v417       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v421       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v422       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v424       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v425       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v430       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v431       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v433       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v434       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v438       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v439       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v441       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v442       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v446       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v447       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v449       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v450       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v454       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v455       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v457       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v458       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v462       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v463       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v465       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v466       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v470       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v471       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v473       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v474       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v478       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v479       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v481       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v482       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v486       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v487       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v489       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v490       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v494       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v495       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v497       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v498       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v502       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v503       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v505       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v506       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v510       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v511       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v513       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v514       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v518       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v519       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v521       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v522       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v526       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v527       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v529       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v530       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v534       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v535       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v537       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v538       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v542       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v543       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v545       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v546       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v550       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v551       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v553       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v554       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v559       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v560       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v562       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v563       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v567       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v568       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v570       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v571       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v575       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v576       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v578       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v579       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v583       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v584       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v586       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v587       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v591       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v592       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v594       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v595       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v599       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v600       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v602       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v603       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v607       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v608       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v610       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v611       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v615       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v616       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v618       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v619       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v623       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v624       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v626       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v627       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v631       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v632       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v634       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v635       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v639       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v640       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v642       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v643       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v647       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v648       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v650       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v651       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v655       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v656       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v658       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v659       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v663       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v664       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v666       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v667       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v671       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v672       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v674       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v675       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v679       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1  | 2   |        | v680       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v682       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v683       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v688       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v689       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v691       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v692       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v696       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v697       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v699       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v700       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v704       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v705       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v707       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v708       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v712       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v713       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v715       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v716       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v720       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v721       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v723       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v724       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v728       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v729       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v731       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v732       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v736       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v737       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v739       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v740       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v744       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v745       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v747       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v748       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v752       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v753       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v755       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v756       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v760       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v761       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v763       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v764       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v768       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v769       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v771       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v772       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v776       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v777       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v779       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v780       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v784       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v785       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v787       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v788       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v792       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v793       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v795       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v796       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v800       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v801       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v803       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v804       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v808       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v809       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v811       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v812       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v817       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v818       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v820       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v821       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v825       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v826       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v828       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v829       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v833       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v834       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v836       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v837       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v841       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v842       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v844       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v845       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v849       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v850       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v852       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v853       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v857       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v858       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v860       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v861       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v865       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v866       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v868       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v869       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v873       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v874       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v876       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v877       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v881       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v882       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v884       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v885       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v889       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v890       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v892       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v893       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v897       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v898       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v900       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v901       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v905       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v906       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v908       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v909       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v913       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v914       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v916       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v917       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v921       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v922       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v924       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v925       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v929       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v930       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v932       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v933       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v937       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v938       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v940       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v941       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v946       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U2  | 2   |        | v947       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v949       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U3  | 2   |        | v950       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U32  | 3   |        | v952       | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U33  | 3   |        | v954       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v955       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v957       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U4  | 2   |        | v958       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v960       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U5  | 2   |        | v961       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U34  | 3   |        | v963       | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U35  | 3   |        | v965       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v966       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v968       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U6  | 2   |        | v969       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v971       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v972       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U36  | 3   |        | v974       | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U37  | 3   |        | v976       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v977       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v979       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v980       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v982       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U9  | 2   |        | v983       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U38  | 3   |        | v985       | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U39  | 3   |        | v987       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v988       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v990       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U10 | 2   |        | v991       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v993       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U11 | 2   |        | v994       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U40  | 3   |        | v996       | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U41  | 3   |        | v998       | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v999       | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v1001      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U12 | 2   |        | v1002      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v1004      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U13 | 2   |        | v1005      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U42  | 3   |        | v1007      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U43  | 3   |        | v1009      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v1010      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v1012      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U14 | 2   |        | v1013      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v1015      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v1016      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U44  | 3   |        | v1018      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U45  | 3   |        | v1020      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U15 | 2   |        | v1021      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v1023      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v1024      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v1026      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v1027      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U46  | 3   |        | v1029      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U47  | 3   |        | v1031      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U16 | 2   |        | v1032      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v1034      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v1035      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v1037      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v1038      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U48  | 3   |        | v1040      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U49  | 3   |        | v1042      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U17 | 2   |        | v1043      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v1045      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v1046      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v1048      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v1049      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U50  | 3   |        | v1051      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U51  | 3   |        | v1053      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U18 | 2   |        | v1054      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v1056      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v1057      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v1059      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v1060      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U52  | 3   |        | v1062      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U53  | 3   |        | v1064      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U19 | 2   |        | v1065      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v1067      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v1068      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v1070      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U25 | 2   |        | v1071      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U54  | 3   |        | v1073      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U55  | 3   |        | v1075      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U20 | 2   |        | v1076      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v1078      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U26 | 2   |        | v1079      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v1081      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U27 | 2   |        | v1082      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U56  | 3   |        | v1084      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U57  | 3   |        | v1086      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U21 | 2   |        | v1087      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v1089      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U28 | 2   |        | v1090      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v1092      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U29 | 2   |        | v1093      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U58  | 3   |        | v1095      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U59  | 3   |        | v1097      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U22 | 2   |        | v1098      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v1100      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U30 | 2   |        | v1101      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v1103      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U31 | 2   |        | v1104      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U60  | 3   |        | v1106      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U61  | 3   |        | v1108      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U23 | 2   |        | v1109      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v1111      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U7  | 2   |        | v1112      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v1114      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U8  | 2   |        | v1115      | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U62  | 3   |        | v1117      | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U63  | 3   |        | v1119      | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U24 | 2   |        | v1120      | fadd | fulldsp | 6       |
+|   add_ln59_fu_5000_p2                | -   |        | add_ln59   | add  | fabric  | 0       |
++--------------------------------------+-----+--------+------------+------+---------+---------+
+
+
+================================================================
+== Bind Storage Report
+================================================================
+  No bind storage info in design
+
+================================================================
+== Pragma Report
+================================================================
+* Pragmas with Warnings
++----------+-------------------------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| Type     | Options                       | Location                                     | Messages                                                                                                                         |
++----------+-------------------------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| resource | variable=v2 core=ram_s2p_bram | test_gesummv_4096.cpp:43 in test_gesummv, v2 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                              | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v3 core=ram_s2p_bram | test_gesummv_4096.cpp:47 in test_gesummv, v3 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                              | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v4 core=ram_s2p_bram | test_gesummv_4096.cpp:50 in test_gesummv, v4 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                              | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v5 core=ram_s2p_bram | test_gesummv_4096.cpp:53 in test_gesummv, v5 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                              | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v6 core=ram_s2p_bram | test_gesummv_4096.cpp:56 in test_gesummv, v6 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                              | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
++----------+-------------------------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+
+* Valid Pragma Syntax
++-----------------+------------------------------------+--------------------------------------------------+
+| Type            | Options                            | Location                                         |
++-----------------+------------------------------------+--------------------------------------------------+
+| interface       | s_axilite port=return bundle=ctrl  | test_gesummv_4096.cpp:32 in test_gesummv, return |
+| interface       | s_axilite port=v0 bundle=ctrl      | test_gesummv_4096.cpp:33 in test_gesummv, v0     |
+| interface       | s_axilite port=v1 bundle=ctrl      | test_gesummv_4096.cpp:34 in test_gesummv, v1     |
+| interface       | bram port=v2                       | test_gesummv_4096.cpp:35 in test_gesummv, v2     |
+| interface       | bram port=v3                       | test_gesummv_4096.cpp:36 in test_gesummv, v3     |
+| interface       | bram port=v4                       | test_gesummv_4096.cpp:37 in test_gesummv, v4     |
+| interface       | bram port=v5                       | test_gesummv_4096.cpp:38 in test_gesummv, v5     |
+| interface       | bram port=v6                       | test_gesummv_4096.cpp:39 in test_gesummv, v6     |
+| array_partition | variable=v2 cyclic factor=16 dim=1 | test_gesummv_4096.cpp:41 in test_gesummv, v2     |
+| array_partition | variable=v2 cyclic factor=8 dim=2  | test_gesummv_4096.cpp:42 in test_gesummv, v2     |
+| array_partition | variable=v3 cyclic factor=16 dim=1 | test_gesummv_4096.cpp:45 in test_gesummv, v3     |
+| array_partition | variable=v3 cyclic factor=8 dim=2  | test_gesummv_4096.cpp:46 in test_gesummv, v3     |
+| array_partition | variable=v4 cyclic factor=16 dim=1 | test_gesummv_4096.cpp:49 in test_gesummv, v4     |
+| array_partition | variable=v5 cyclic factor=8 dim=1  | test_gesummv_4096.cpp:52 in test_gesummv, v5     |
+| array_partition | variable=v6 cyclic factor=16 dim=1 | test_gesummv_4096.cpp:55 in test_gesummv, v6     |
+| pipeline        | II=9                               | test_gesummv_4096.cpp:60 in test_gesummv         |
++-----------------+------------------------------------+--------------------------------------------------+
+
+

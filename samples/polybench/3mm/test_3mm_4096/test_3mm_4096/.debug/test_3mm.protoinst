@@ -1,0 +1,49 @@
+{
+	"version": "1.0",
+	"modules": {
+		"test_3mm": {
+			"proto_instances": {
+				"/AESL_inst_test_3mm_activity": {
+					"interface": "xilinx.com:interface:internal_hls_dataflow:1.0",
+					"ports": {
+						"AP_CLK": { "actual": "ap_clk"},
+						"AP_DONE": { "actual": "ap_done"},
+						"AP_READY": { "actual": "ap_ready"},
+						"AP_RESET": { "actual": "ap_rst_n"},
+						"AP_START": { "actual": "ap_start"}
+					}
+				},
+				"grp_test_3mm_Pipeline_VITIS_LOOP_1919_7_VITIS_LOOP_1920_8_VITIS_LOOP_1921_9_fu_1506/grp_test_3mm_Pipeline_VITIS_LOOP_1919_7_VITIS_LOOP_1920_8_VITIS_LOOP_1921_9_fu_1506_activity": {
+					"interface": "xilinx.com:interface:internal_hls_dataflow:1.0",
+					"ports": {
+						"AP_CLK": { "actual": "ap_clk"},
+						"AP_DONE": { "actual": "ap_done"},
+						"AP_READY": { "actual": "ap_ready"},
+						"AP_RESET": { "actual": "ap_rst"},
+						"AP_START": { "actual": "ap_start"}
+					}
+				},
+				"grp_test_3mm_Pipeline_VITIS_LOOP_65_1_VITIS_LOOP_66_2_VITIS_LOOP_67_3_fu_890/grp_test_3mm_Pipeline_VITIS_LOOP_65_1_VITIS_LOOP_66_2_VITIS_LOOP_67_3_fu_890_activity": {
+					"interface": "xilinx.com:interface:internal_hls_dataflow:1.0",
+					"ports": {
+						"AP_CLK": { "actual": "ap_clk"},
+						"AP_DONE": { "actual": "ap_done"},
+						"AP_READY": { "actual": "ap_ready"},
+						"AP_RESET": { "actual": "ap_rst"},
+						"AP_START": { "actual": "ap_start"}
+					}
+				},
+				"grp_test_3mm_Pipeline_VITIS_LOOP_992_4_VITIS_LOOP_993_5_VITIS_LOOP_994_6_fu_1198/grp_test_3mm_Pipeline_VITIS_LOOP_992_4_VITIS_LOOP_993_5_VITIS_LOOP_994_6_fu_1198_activity": {
+					"interface": "xilinx.com:interface:internal_hls_dataflow:1.0",
+					"ports": {
+						"AP_CLK": { "actual": "ap_clk"},
+						"AP_DONE": { "actual": "ap_done"},
+						"AP_READY": { "actual": "ap_ready"},
+						"AP_RESET": { "actual": "ap_rst"},
+						"AP_START": { "actual": "ap_start"}
+					}
+				}
+			}
+		}
+	}
+}

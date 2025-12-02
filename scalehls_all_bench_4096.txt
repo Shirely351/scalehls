@@ -1,0 +1,290 @@
+==> Processing gemm with size 4096
+==> Processing gemm
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+(1,4,16) (2,4,16) (2,2,16) (2,4,8) (2,8,8) (1,8,16) (4,2,16) (4,2,8) (4,1,16) (1,8,8) (8,1,16) (8,1,8) (4,4,8) (8,2,8) (8,2,4) (2,8,4) (4,4,4) (1,16,8) (1,16,4) (16,1,8) (16,1,4) (4,8,4) (8,4,4) (16,2,4) (2,16,4) 
+
+Loop design space is dumped to file "./test_gemm_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 32
+
+Function design space is dumped to file "./test_gemm_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (1,8,16,4)
+
+Finish Stage3.
+==> Processing bicg with size 4096
+==> Processing bicg
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1) (2,1) (4,1) (8,1) (16,1) (1,2) (2,2) (4,2) (8,2) (16,2) (1,4) (2,4) (4,4) (8,4) (1,8) (2,8) (4,8) (1,16) (2,16) 
+
+Loop band 0: Explore the loop design space...
+(4,16) (8,8) (8,16) (16,4) (16,8) 
+
+Loop design space is dumped to file "./test_bicg_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 22
+
+Function design space is dumped to file "./test_bicg_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (16,8,64)
+
+Finish Stage3.
+==> Processing gesummv with size 4096
+==> Processing gesummv
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1) (2,1) (4,1) (8,1) (16,1) (1,2) (2,2) (4,2) (8,2) (16,2) (1,4) (2,4) (4,4) (8,4) (1,8) (2,8) (4,8) (1,16) (2,16) 
+
+Loop band 0: Explore the loop design space...
+(8,8) (16,4) (4,16) (16,8) (8,16) 
+
+Loop design space is dumped to file "./test_gesummv_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 66
+
+Function design space is dumped to file "./test_gesummv_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (4,16,5)
+
+Finish Stage3.
+==> Processing syrk with size 4096
+==> Processing syrk
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+
+
+Loop design space is dumped to file "./test_syrk_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 6
+
+Function design space is dumped to file "./test_syrk_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (1,1,1,2)
+
+Finish Stage3.
+==> Processing syr2k with size 4096
+==> Processing syr2k
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+
+
+Loop design space is dumped to file "./test_syr2k_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 7
+
+Function design space is dumped to file "./test_syr2k_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (1,1,1,2)
+
+Finish Stage3.
+==> Processing trmm with size 4096
+==> Processing trmm
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+(2,2,16) (4,2,16) (4,2,8) (4,1,16) (2,4,16) (2,4,8) (1,4,16) (1,8,16) (8,1,16) (4,4,8) (2,8,8) (8,2,8) (1,8,8) (2,8,4) (4,4,4) (1,16,8) (8,1,8) (4,8,4) (8,4,4) (8,2,4) (4,8,2) (8,4,2) (16,2,4) (2,16,4) (1,16,4) (8,8,2) (16,1,8) (16,1,4) (4,16,2) (16,4,2) 
+
+Loop design space is dumped to file "./test_trmm_loop_0_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 30
+
+Function design space is dumped to file "./test_trmm_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (4,2,16,10)
+
+Finish Stage3.
+==> Processing 2mm with size 4096
+==> Processing 2mm
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+Loop band 1: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+(1,4,16) (1,8,16) (1,8,8) (2,4,16) (2,8,8) (1,16,8) (2,4,8) (2,8,4) (1,16,4) (2,2,16) (2,16,4) (4,4,8) (4,8,4) (4,2,16) (4,2,8) (4,4,4) 
+
+Loop design space is dumped to file "./test_2mm_loop_0_space.csv".
+
+Loop band 1: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 1: Explore the loop design space...
+(4,4,4) (1,16,4) (1,16,8) (4,8,4) (2,8,4) (4,8,2) (2,16,4) (4,16,2) (2,16,2) (4,16,1) (8,8,2) (8,4,4) (8,4,2) (8,2,4) (8,2,8) (4,2,8) (2,8,8) (8,16,1) (8,8,1) (4,4,8) (8,1,8) (2,4,8) (1,8,8) (2,4,16) (16,8,1) (16,4,1) (16,4,2) (1,8,16) (4,2,16) (2,2,16) 
+
+Loop design space is dumped to file "./test_2mm_loop_1_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 19
+Iteration 1 pareto points number: 147
+
+Function design space is dumped to file "./test_2mm_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (1,8,16,5)
+Loop band 1: Loop tiling & pipelining (4,16,2,6)
+
+Finish Stage3.
+==> Processing 3mm with size 4096
+==> Processing 3mm
+Start multiple level DSE.
+----------
+Stage1: Simplify loop nests structure...
+
+Finish Stage1.
+----------
+Stage2: Apply loop perfection, loop order opt, and remove variable loop bound...
+Loop band 0: Loop order opt (1,2,0) 
+Loop band 1: Loop order opt (1,2,0) 
+Loop band 2: Loop order opt (1,2,0) 
+
+Finish Stage2.
+----------
+Stage3: Conduct top function design space exploration...
+Loop band 0: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 0: Explore the loop design space...
+(4,2,8) (1,8,8) (4,4,4) (2,4,8) (4,8,2) (2,8,4) (1,16,8) (1,16,4) (1,8,16) (2,16,4) (2,8,8) (2,16,2) (1,4,16) (2,4,16) (4,8,4) (4,4,8) (2,2,16) (4,2,16) (4,16,2) (8,4,4) (4,1,16) (8,2,8) (8,1,16) (4,16,1) (8,8,2) (8,2,4) (8,16,1) (8,4,2) (8,8,1) (8,1,8) 
+
+Loop design space is dumped to file "./test_3mm_loop_0_space.csv".
+
+Loop band 1: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 1: Explore the loop design space...
+(2,4,8) (4,8,2) (4,4,8) (1,4,16) (4,4,4) (4,2,8) (2,4,16) (2,2,16) (1,8,16) (1,8,8) (2,8,8) (1,16,8) (2,8,4) (1,16,4) (2,16,4) (4,8,4) (2,16,2) (4,16,2) (4,2,16) (4,1,16) (4,16,1) (8,4,4) (8,2,8) (8,1,16) (8,8,2) (8,2,4) (8,16,1) (8,1,8) (8,4,2) (8,8,1) 
+
+Loop design space is dumped to file "./test_3mm_loop_1_space.csv".
+
+Loop band 2: Initialize the loop design space...
+(1,1,1) (2,1,1) (4,1,1) (8,1,1) (16,1,1) (1,2,1) (2,2,1) (4,2,1) (8,2,1) (16,2,1) (1,4,1) (2,4,1) (4,4,1) (8,4,1) (1,8,1) (2,8,1) (4,8,1) (1,16,1) (2,16,1) (1,1,2) (2,1,2) (4,1,2) (8,1,2) (16,1,2) (1,2,2) (2,2,2) (4,2,2) (8,2,2) (1,4,2) (2,4,2) (4,4,2) (1,8,2) (2,8,2) (1,16,2) (1,1,4) (2,1,4) (4,1,4) (8,1,4) (1,2,4) (2,2,4) (4,2,4) (1,4,4) (2,4,4) (1,8,4) (1,1,8) (2,1,8) (4,1,8) (1,2,8) (2,2,8) (1,4,8) (1,1,16) (2,1,16) (1,2,16) 
+
+Loop band 2: Explore the loop design space...
+(2,4,8) (4,4,4) (1,16,4) (2,16,4) (2,16,2) (4,2,8) (4,8,2) (1,16,8) (1,8,8) (1,8,16) (1,4,16) (2,8,4) (2,8,8) (4,8,4) (2,4,16) (4,4,8) (2,2,16) (4,2,16) (4,16,2) (4,1,16) (8,4,4) (4,16,1) (8,2,8) (8,1,16) (8,8,2) (8,2,4) (8,1,8) (8,16,1) (8,4,2) (8,8,1) 
+
+Loop design space is dumped to file "./test_3mm_loop_2_space.csv".
+
+Combine the loop design spaces...
+Iteration 0 pareto points number: 50
+Iteration 1 pareto points number: 391
+Iteration 2 pareto points number: 2458
+
+Function design space is dumped to file "./test_3mm_space.csv".
+
+Sampled pareto points MLIR files are exported to path "./".
+
+Loop band 0: Loop tiling & pipelining (1,8,16,7)
+Loop band 1: Loop tiling & pipelining (1,16,8,8)
+Loop band 2: Loop tiling & pipelining (1,16,8,8)
+
+Finish Stage3.
+Done.

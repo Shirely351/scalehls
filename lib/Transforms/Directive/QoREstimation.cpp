@@ -889,6 +889,7 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
         interval = max(interval, subFuncLatency);
       }
 
+      
     } else if (funcDirect.getPipeline()) {
       // TODO: support CallOp inside of the function.
       auto targetInterval = funcDirect.getTargetInterval();

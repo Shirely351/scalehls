@@ -1,4 +1,4 @@
-#define N 32
+#define N 4096
 void test_trmm(float alpha, float A[N][N], float B[N][N]) {
 #pragma scop
   for (int i = 0; i < N; i += 1) {

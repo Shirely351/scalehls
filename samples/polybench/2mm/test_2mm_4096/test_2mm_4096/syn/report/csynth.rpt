@@ -1,0 +1,515 @@
+
+
+================================================================
+== Synthesis Summary Report of 'test_2mm'
+================================================================
++ General Information: 
+    * Date:           Tue Nov 25 15:56:17 2025
+    * Version:        2022.2 (Build 3670227 on Oct 13 2022)
+    * Project:        test_2mm_4096
+    * Solution:       test_2mm_4096 (Vivado IP Flow Target)
+    * Product family: artix7
+    * Target device:  xc7a100t-csg324-1
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +-------------------------------------------------------------------------+------+------+------------+-----------+----------+------------+-----------+----------+----------------+-----------+-------------+-------------+-----+
+    |                                 Modules                                 | Issue|      |  Latency   |  Latency  | Iteration|            |    Trip   |          |                |           |             |             |     |
+    |                                 & Loops                                 | Type | Slack|  (cycles)  |    (ns)   |  Latency |  Interval  |   Count   | Pipelined|      BRAM      |    DSP    |      FF     |     LUT     | URAM|
+    +-------------------------------------------------------------------------+------+------+------------+-----------+----------+------------+-----------+----------+----------------+-----------+-------------+-------------+-----+
+    |+ test_2mm                                                               |     -|  0.31|  5905580088|  5.906e+10|         -|  5905580089|          -|        no|  32768 (12136%)|  140 (58%)|  55436 (43%)|  39154 (61%)|    -|
+    | + test_2mm_Pipeline_VITIS_LOOP_58_1_VITIS_LOOP_59_2_VITIS_LOOP_60_3     |     -|  0.31|  2684354579|  2.684e+10|         -|  2684354579|          -|        no|               -|    15 (6%)|  20688 (16%)|   7764 (12%)|    -|
+    |  o VITIS_LOOP_58_1_VITIS_LOOP_59_2_VITIS_LOOP_60_3                      |     -|  7.30|  2684354577|  2.684e+10|        23|           5|  536870912|       yes|               -|          -|            -|            -|    -|
+    | + test_2mm_Pipeline_VITIS_LOOP_993_4_VITIS_LOOP_994_5_VITIS_LOOP_995_6  |     -|  0.33|  3221225506|  3.221e+10|         -|  3221225506|          -|        no|               -|          -|  23973 (18%)|  14796 (23%)|    -|
+    |  o VITIS_LOOP_993_4_VITIS_LOOP_994_5_VITIS_LOOP_995_6                   |     -|  7.30|  3221225504|  3.221e+10|        39|           6|  536870912|       yes|               -|          -|            -|            -|    -|
+    +-------------------------------------------------------------------------+------+------+------------+-----------+----------+------------+-----------+----------+----------------+-----------+-------------+-------------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 5             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL     | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER     | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER   | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR   | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | v0       | 0x10   | 32    | W      | Data signal of v0                |                                                                      |
+| s_axi_ctrl | v1       | 0x18   | 32    | W      | Data signal of v1                |                                                                      |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* BRAM
++--------------+------------+---------------+
+| Interface    | Data Width | Address Width |
++--------------+------------+---------------+
+| v2_0_0_PORTA | 32         | 32            |
+| v2_0_1_PORTA | 32         | 32            |
+| v2_0_2_PORTA | 32         | 32            |
+| v2_0_3_PORTA | 32         | 32            |
+| v2_1_0_PORTA | 32         | 32            |
+| v2_1_1_PORTA | 32         | 32            |
+| v2_1_2_PORTA | 32         | 32            |
+| v2_1_3_PORTA | 32         | 32            |
+| v2_2_0_PORTA | 32         | 32            |
+| v2_2_1_PORTA | 32         | 32            |
+| v2_2_2_PORTA | 32         | 32            |
+| v2_2_3_PORTA | 32         | 32            |
+| v2_3_0_PORTA | 32         | 32            |
+| v2_3_1_PORTA | 32         | 32            |
+| v2_3_2_PORTA | 32         | 32            |
+| v2_3_3_PORTA | 32         | 32            |
+| v3_0_PORTA   | 32         | 32            |
+| v3_1_PORTA   | 32         | 32            |
+| v3_2_PORTA   | 32         | 32            |
+| v3_3_PORTA   | 32         | 32            |
+| v3_4_PORTA   | 32         | 32            |
+| v3_5_PORTA   | 32         | 32            |
+| v3_6_PORTA   | 32         | 32            |
+| v3_7_PORTA   | 32         | 32            |
+| v4_0_PORTA   | 32         | 32            |
+| v4_10_PORTA  | 32         | 32            |
+| v4_11_PORTA  | 32         | 32            |
+| v4_12_PORTA  | 32         | 32            |
+| v4_13_PORTA  | 32         | 32            |
+| v4_14_PORTA  | 32         | 32            |
+| v4_15_PORTA  | 32         | 32            |
+| v4_1_PORTA   | 32         | 32            |
+| v4_2_PORTA   | 32         | 32            |
+| v4_3_PORTA   | 32         | 32            |
+| v4_4_PORTA   | 32         | 32            |
+| v4_5_PORTA   | 32         | 32            |
+| v4_6_PORTA   | 32         | 32            |
+| v4_7_PORTA   | 32         | 32            |
+| v4_8_PORTA   | 32         | 32            |
+| v4_9_PORTA   | 32         | 32            |
+| v5_0_0_PORTA | 32         | 32            |
+| v5_0_0_PORTB | 32         | 32            |
+| v5_0_1_PORTA | 32         | 32            |
+| v5_0_1_PORTB | 32         | 32            |
+| v5_0_2_PORTA | 32         | 32            |
+| v5_0_2_PORTB | 32         | 32            |
+| v5_0_3_PORTA | 32         | 32            |
+| v5_0_3_PORTB | 32         | 32            |
+| v5_1_0_PORTA | 32         | 32            |
+| v5_1_0_PORTB | 32         | 32            |
+| v5_1_1_PORTA | 32         | 32            |
+| v5_1_1_PORTB | 32         | 32            |
+| v5_1_2_PORTA | 32         | 32            |
+| v5_1_2_PORTB | 32         | 32            |
+| v5_1_3_PORTA | 32         | 32            |
+| v5_1_3_PORTB | 32         | 32            |
+| v5_2_0_PORTA | 32         | 32            |
+| v5_2_0_PORTB | 32         | 32            |
+| v5_2_1_PORTA | 32         | 32            |
+| v5_2_1_PORTB | 32         | 32            |
+| v5_2_2_PORTA | 32         | 32            |
+| v5_2_2_PORTB | 32         | 32            |
+| v5_2_3_PORTA | 32         | 32            |
+| v5_2_3_PORTB | 32         | 32            |
+| v5_3_0_PORTA | 32         | 32            |
+| v5_3_0_PORTB | 32         | 32            |
+| v5_3_1_PORTA | 32         | 32            |
+| v5_3_1_PORTB | 32         | 32            |
+| v5_3_2_PORTA | 32         | 32            |
+| v5_3_3_PORTA | 32         | 32            |
+| v5_4_0_PORTA | 32         | 32            |
+| v5_4_1_PORTA | 32         | 32            |
+| v5_4_2_PORTA | 32         | 32            |
+| v5_4_3_PORTA | 32         | 32            |
+| v5_5_0_PORTA | 32         | 32            |
+| v5_5_1_PORTA | 32         | 32            |
+| v5_5_2_PORTA | 32         | 32            |
+| v5_5_3_PORTA | 32         | 32            |
+| v5_6_0_PORTA | 32         | 32            |
+| v5_6_1_PORTA | 32         | 32            |
+| v5_6_2_PORTA | 32         | 32            |
+| v5_6_3_PORTA | 32         | 32            |
+| v5_7_0_PORTA | 32         | 32            |
+| v5_7_1_PORTA | 32         | 32            |
+| v5_7_2_PORTA | 32         | 32            |
+| v5_7_3_PORTA | 32         | 32            |
++--------------+------------+---------------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+----------+
+| Argument | Direction | Datatype |
++----------+-----------+----------+
+| v0       | in        | float    |
+| v1       | in        | float    |
+| v2       | in        | float*   |
+| v3       | in        | float*   |
+| v4       | in        | float*   |
+| v5       | inout     | float*   |
++----------+-----------+----------+
+
+* SW-to-HW Mapping
++----------+--------------+-----------+------------------------------+
+| Argument | HW Interface | HW Type   | HW Info                      |
++----------+--------------+-----------+------------------------------+
+| v0       | s_axi_ctrl   | register  | name=v0 offset=0x10 range=32 |
+| v1       | s_axi_ctrl   | register  | name=v1 offset=0x18 range=32 |
+| v2       | v2_0_0_PORTA | interface |                              |
+| v2       | v2_0_1_PORTA | interface |                              |
+| v2       | v2_0_2_PORTA | interface |                              |
+| v2       | v2_0_3_PORTA | interface |                              |
+| v2       | v2_1_0_PORTA | interface |                              |
+| v2       | v2_1_1_PORTA | interface |                              |
+| v2       | v2_1_2_PORTA | interface |                              |
+| v2       | v2_1_3_PORTA | interface |                              |
+| v2       | v2_2_0_PORTA | interface |                              |
+| v2       | v2_2_1_PORTA | interface |                              |
+| v2       | v2_2_2_PORTA | interface |                              |
+| v2       | v2_2_3_PORTA | interface |                              |
+| v2       | v2_3_0_PORTA | interface |                              |
+| v2       | v2_3_1_PORTA | interface |                              |
+| v2       | v2_3_2_PORTA | interface |                              |
+| v2       | v2_3_3_PORTA | interface |                              |
+| v3       | v3_0_PORTA   | interface |                              |
+| v3       | v3_1_PORTA   | interface |                              |
+| v3       | v3_2_PORTA   | interface |                              |
+| v3       | v3_3_PORTA   | interface |                              |
+| v3       | v3_4_PORTA   | interface |                              |
+| v3       | v3_5_PORTA   | interface |                              |
+| v3       | v3_6_PORTA   | interface |                              |
+| v3       | v3_7_PORTA   | interface |                              |
+| v4       | v4_0_PORTA   | interface |                              |
+| v4       | v4_1_PORTA   | interface |                              |
+| v4       | v4_2_PORTA   | interface |                              |
+| v4       | v4_3_PORTA   | interface |                              |
+| v4       | v4_4_PORTA   | interface |                              |
+| v4       | v4_5_PORTA   | interface |                              |
+| v4       | v4_6_PORTA   | interface |                              |
+| v4       | v4_7_PORTA   | interface |                              |
+| v4       | v4_8_PORTA   | interface |                              |
+| v4       | v4_9_PORTA   | interface |                              |
+| v4       | v4_10_PORTA  | interface |                              |
+| v4       | v4_11_PORTA  | interface |                              |
+| v4       | v4_12_PORTA  | interface |                              |
+| v4       | v4_13_PORTA  | interface |                              |
+| v4       | v4_14_PORTA  | interface |                              |
+| v4       | v4_15_PORTA  | interface |                              |
+| v5       | v5_0_0_PORTA | interface |                              |
+| v5       | v5_0_0_PORTB | interface |                              |
+| v5       | v5_0_1_PORTA | interface |                              |
+| v5       | v5_0_1_PORTB | interface |                              |
+| v5       | v5_0_2_PORTA | interface |                              |
+| v5       | v5_0_2_PORTB | interface |                              |
+| v5       | v5_0_3_PORTA | interface |                              |
+| v5       | v5_0_3_PORTB | interface |                              |
+| v5       | v5_1_0_PORTA | interface |                              |
+| v5       | v5_1_0_PORTB | interface |                              |
+| v5       | v5_1_1_PORTA | interface |                              |
+| v5       | v5_1_1_PORTB | interface |                              |
+| v5       | v5_1_2_PORTA | interface |                              |
+| v5       | v5_1_2_PORTB | interface |                              |
+| v5       | v5_1_3_PORTA | interface |                              |
+| v5       | v5_1_3_PORTB | interface |                              |
+| v5       | v5_2_0_PORTA | interface |                              |
+| v5       | v5_2_0_PORTB | interface |                              |
+| v5       | v5_2_1_PORTA | interface |                              |
+| v5       | v5_2_1_PORTB | interface |                              |
+| v5       | v5_2_2_PORTA | interface |                              |
+| v5       | v5_2_2_PORTB | interface |                              |
+| v5       | v5_2_3_PORTA | interface |                              |
+| v5       | v5_2_3_PORTB | interface |                              |
+| v5       | v5_3_0_PORTA | interface |                              |
+| v5       | v5_3_0_PORTB | interface |                              |
+| v5       | v5_3_1_PORTA | interface |                              |
+| v5       | v5_3_1_PORTB | interface |                              |
+| v5       | v5_3_2_PORTA | interface |                              |
+| v5       | v5_3_3_PORTA | interface |                              |
+| v5       | v5_4_0_PORTA | interface |                              |
+| v5       | v5_4_1_PORTA | interface |                              |
+| v5       | v5_4_2_PORTA | interface |                              |
+| v5       | v5_4_3_PORTA | interface |                              |
+| v5       | v5_5_0_PORTA | interface |                              |
+| v5       | v5_5_1_PORTA | interface |                              |
+| v5       | v5_5_2_PORTA | interface |                              |
+| v5       | v5_5_3_PORTA | interface |                              |
+| v5       | v5_6_0_PORTA | interface |                              |
+| v5       | v5_6_1_PORTA | interface |                              |
+| v5       | v5_6_2_PORTA | interface |                              |
+| v5       | v5_6_3_PORTA | interface |                              |
+| v5       | v5_7_0_PORTA | interface |                              |
+| v5       | v5_7_1_PORTA | interface |                              |
+| v5       | v5_7_2_PORTA | interface |                              |
+| v5       | v5_7_3_PORTA | interface |                              |
++----------+--------------+-----------+------------------------------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++-------------------------------------------------------------------------+-----+--------+-------------+------+---------+---------+
+| Name                                                                    | DSP | Pragma | Variable    | Op   | Impl    | Latency |
++-------------------------------------------------------------------------+-----+--------+-------------+------+---------+---------+
+| + test_2mm                                                              | 140 |        |             |      |         |         |
+|  + test_2mm_Pipeline_VITIS_LOOP_58_1_VITIS_LOOP_59_2_VITIS_LOOP_60_3    | 15  |        |             |      |         |         |
+|    empty_fu_3576_p2                                                     | -   |        | empty       | add  | fabric  | 0       |
+|    add_ln58_1_fu_3440_p2                                                | -   |        | add_ln58_1  | add  | fabric  | 0       |
+|    add_ln58_fu_3449_p2                                                  | -   |        | add_ln58    | add  | fabric  | 0       |
+|    add_ln59_fu_3519_p2                                                  | -   |        | add_ln59    | add  | fabric  | 0       |
+|    empty_19_fu_3620_p2                                                  | -   |        | empty_19    | add  | fabric  | 0       |
+|    add_ln67_fu_3673_p2                                                  | -   |        | add_ln67    | add  | fabric  | 0       |
+|    add_ln69_fu_3699_p2                                                  | -   |        | add_ln69    | add  | fabric  | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U56                                    | 3   |        | v111        | fmul | maxdsp  | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U56                                    | 3   |        | v173        | fmul | maxdsp  | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U56                                    | 3   |        | v261        | fmul | maxdsp  | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U56                                    | 3   |        | v349_1      | fmul | maxdsp  | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | add715_c    | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | v101        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | add773_c    | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | v107        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | add831_c    | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | v113        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | add2119_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | v251        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | add2177_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | v257        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | add2235_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | v263        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | add2939_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | v339        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | add2997_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | v345        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | add3055_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | v351        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | add3755_c   | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | v98         | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | add19       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | v104        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | add20       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | v110        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | add21       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | v248        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | add43       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | v254        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | add44       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | v260        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | add45       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | v336        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | add57       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U25                                   | 2   |        | v342        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U26                                   | 2   |        | add58       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U27                                   | 2   |        | v348        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U28                                   | 2   |        | add59       | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U23                                   | 2   |        | v422        | fadd | fulldsp | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U24                                   | 2   |        | v425        | fadd | fulldsp | 6       |
+|    add_ln60_fu_3710_p2                                                  | -   |        | add_ln60    | add  | fabric  | 0       |
+|    add_ln59_1_fu_3537_p2                                                | -   |        | add_ln59_1  | add  | fabric  | 0       |
+|  + test_2mm_Pipeline_VITIS_LOOP_993_4_VITIS_LOOP_994_5_VITIS_LOOP_995_6 | 0   |        |             |      |         |         |
+|    add_ln993_1_fu_5268_p2                                               | -   |        | add_ln993_1 | add  | fabric  | 0       |
+|    add_ln993_fu_5280_p2                                                 | -   |        | add_ln993   | add  | fabric  | 0       |
+|    add_ln994_fu_5358_p2                                                 | -   |        | add_ln994   | add  | fabric  | 0       |
+|    add_ln1003_fu_5928_p2                                                | -   |        | add_ln1003  | add  | fabric  | 0       |
+|    add_ln997_fu_5954_p2                                                 | -   |        | add_ln997   | add  | fabric  | 0       |
+|    add_ln995_fu_5996_p2                                                 | -   |        | add_ln995   | add  | fabric  | 0       |
+|    add_ln994_1_fu_5384_p2                                               | -   |        | add_ln994_1 | add  | fabric  | 0       |
++-------------------------------------------------------------------------+-----+--------+-------------+------+---------+---------+
+
+
+================================================================
+== Bind Storage Report
+================================================================
++------------+-------+------+--------+----------+---------+------+---------+
+| Name       | BRAM  | URAM | Pragma | Variable | Storage | Impl | Latency |
++------------+-------+------+--------+----------+---------+------+---------+
+| + test_2mm | 32768 | 0    |        |          |         |      |         |
+|   v6_U     | 256   | -    | yes    | v6       | ram_s2p | bram | 1       |
+|   v6_1_U   | 256   | -    | yes    | v6_1     | ram_s2p | bram | 1       |
+|   v6_2_U   | 256   | -    | yes    | v6_2     | ram_s2p | bram | 1       |
+|   v6_3_U   | 256   | -    | yes    | v6_3     | ram_s2p | bram | 1       |
+|   v6_4_U   | 256   | -    | yes    | v6_4     | ram_s2p | bram | 1       |
+|   v6_5_U   | 256   | -    | yes    | v6_5     | ram_s2p | bram | 1       |
+|   v6_6_U   | 256   | -    | yes    | v6_6     | ram_s2p | bram | 1       |
+|   v6_7_U   | 256   | -    | yes    | v6_7     | ram_s2p | bram | 1       |
+|   v6_8_U   | 256   | -    | yes    | v6_8     | ram_s2p | bram | 1       |
+|   v6_9_U   | 256   | -    | yes    | v6_9     | ram_s2p | bram | 1       |
+|   v6_10_U  | 256   | -    | yes    | v6_10    | ram_s2p | bram | 1       |
+|   v6_11_U  | 256   | -    | yes    | v6_11    | ram_s2p | bram | 1       |
+|   v6_12_U  | 256   | -    | yes    | v6_12    | ram_s2p | bram | 1       |
+|   v6_13_U  | 256   | -    | yes    | v6_13    | ram_s2p | bram | 1       |
+|   v6_14_U  | 256   | -    | yes    | v6_14    | ram_s2p | bram | 1       |
+|   v6_15_U  | 256   | -    | yes    | v6_15    | ram_s2p | bram | 1       |
+|   v6_16_U  | 256   | -    | yes    | v6_16    | ram_s2p | bram | 1       |
+|   v6_17_U  | 256   | -    | yes    | v6_17    | ram_s2p | bram | 1       |
+|   v6_18_U  | 256   | -    | yes    | v6_18    | ram_s2p | bram | 1       |
+|   v6_19_U  | 256   | -    | yes    | v6_19    | ram_s2p | bram | 1       |
+|   v6_20_U  | 256   | -    | yes    | v6_20    | ram_s2p | bram | 1       |
+|   v6_21_U  | 256   | -    | yes    | v6_21    | ram_s2p | bram | 1       |
+|   v6_22_U  | 256   | -    | yes    | v6_22    | ram_s2p | bram | 1       |
+|   v6_23_U  | 256   | -    | yes    | v6_23    | ram_s2p | bram | 1       |
+|   v6_24_U  | 256   | -    | yes    | v6_24    | ram_s2p | bram | 1       |
+|   v6_25_U  | 256   | -    | yes    | v6_25    | ram_s2p | bram | 1       |
+|   v6_26_U  | 256   | -    | yes    | v6_26    | ram_s2p | bram | 1       |
+|   v6_27_U  | 256   | -    | yes    | v6_27    | ram_s2p | bram | 1       |
+|   v6_28_U  | 256   | -    | yes    | v6_28    | ram_s2p | bram | 1       |
+|   v6_29_U  | 256   | -    | yes    | v6_29    | ram_s2p | bram | 1       |
+|   v6_30_U  | 256   | -    | yes    | v6_30    | ram_s2p | bram | 1       |
+|   v6_31_U  | 256   | -    | yes    | v6_31    | ram_s2p | bram | 1       |
+|   v6_32_U  | 256   | -    | yes    | v6_32    | ram_s2p | bram | 1       |
+|   v6_33_U  | 256   | -    | yes    | v6_33    | ram_s2p | bram | 1       |
+|   v6_34_U  | 256   | -    | yes    | v6_34    | ram_s2p | bram | 1       |
+|   v6_35_U  | 256   | -    | yes    | v6_35    | ram_s2p | bram | 1       |
+|   v6_36_U  | 256   | -    | yes    | v6_36    | ram_s2p | bram | 1       |
+|   v6_37_U  | 256   | -    | yes    | v6_37    | ram_s2p | bram | 1       |
+|   v6_38_U  | 256   | -    | yes    | v6_38    | ram_s2p | bram | 1       |
+|   v6_39_U  | 256   | -    | yes    | v6_39    | ram_s2p | bram | 1       |
+|   v6_40_U  | 256   | -    | yes    | v6_40    | ram_s2p | bram | 1       |
+|   v6_41_U  | 256   | -    | yes    | v6_41    | ram_s2p | bram | 1       |
+|   v6_42_U  | 256   | -    | yes    | v6_42    | ram_s2p | bram | 1       |
+|   v6_43_U  | 256   | -    | yes    | v6_43    | ram_s2p | bram | 1       |
+|   v6_44_U  | 256   | -    | yes    | v6_44    | ram_s2p | bram | 1       |
+|   v6_45_U  | 256   | -    | yes    | v6_45    | ram_s2p | bram | 1       |
+|   v6_46_U  | 256   | -    | yes    | v6_46    | ram_s2p | bram | 1       |
+|   v6_47_U  | 256   | -    | yes    | v6_47    | ram_s2p | bram | 1       |
+|   v6_48_U  | 256   | -    | yes    | v6_48    | ram_s2p | bram | 1       |
+|   v6_49_U  | 256   | -    | yes    | v6_49    | ram_s2p | bram | 1       |
+|   v6_50_U  | 256   | -    | yes    | v6_50    | ram_s2p | bram | 1       |
+|   v6_51_U  | 256   | -    | yes    | v6_51    | ram_s2p | bram | 1       |
+|   v6_52_U  | 256   | -    | yes    | v6_52    | ram_s2p | bram | 1       |
+|   v6_53_U  | 256   | -    | yes    | v6_53    | ram_s2p | bram | 1       |
+|   v6_54_U  | 256   | -    | yes    | v6_54    | ram_s2p | bram | 1       |
+|   v6_55_U  | 256   | -    | yes    | v6_55    | ram_s2p | bram | 1       |
+|   v6_56_U  | 256   | -    | yes    | v6_56    | ram_s2p | bram | 1       |
+|   v6_57_U  | 256   | -    | yes    | v6_57    | ram_s2p | bram | 1       |
+|   v6_58_U  | 256   | -    | yes    | v6_58    | ram_s2p | bram | 1       |
+|   v6_59_U  | 256   | -    | yes    | v6_59    | ram_s2p | bram | 1       |
+|   v6_60_U  | 256   | -    | yes    | v6_60    | ram_s2p | bram | 1       |
+|   v6_61_U  | 256   | -    | yes    | v6_61    | ram_s2p | bram | 1       |
+|   v6_62_U  | 256   | -    | yes    | v6_62    | ram_s2p | bram | 1       |
+|   v6_63_U  | 256   | -    | yes    | v6_63    | ram_s2p | bram | 1       |
+|   v6_64_U  | 256   | -    | yes    | v6_64    | ram_s2p | bram | 1       |
+|   v6_65_U  | 256   | -    | yes    | v6_65    | ram_s2p | bram | 1       |
+|   v6_66_U  | 256   | -    | yes    | v6_66    | ram_s2p | bram | 1       |
+|   v6_67_U  | 256   | -    | yes    | v6_67    | ram_s2p | bram | 1       |
+|   v6_68_U  | 256   | -    | yes    | v6_68    | ram_s2p | bram | 1       |
+|   v6_69_U  | 256   | -    | yes    | v6_69    | ram_s2p | bram | 1       |
+|   v6_70_U  | 256   | -    | yes    | v6_70    | ram_s2p | bram | 1       |
+|   v6_71_U  | 256   | -    | yes    | v6_71    | ram_s2p | bram | 1       |
+|   v6_72_U  | 256   | -    | yes    | v6_72    | ram_s2p | bram | 1       |
+|   v6_73_U  | 256   | -    | yes    | v6_73    | ram_s2p | bram | 1       |
+|   v6_74_U  | 256   | -    | yes    | v6_74    | ram_s2p | bram | 1       |
+|   v6_75_U  | 256   | -    | yes    | v6_75    | ram_s2p | bram | 1       |
+|   v6_76_U  | 256   | -    | yes    | v6_76    | ram_s2p | bram | 1       |
+|   v6_77_U  | 256   | -    | yes    | v6_77    | ram_s2p | bram | 1       |
+|   v6_78_U  | 256   | -    | yes    | v6_78    | ram_s2p | bram | 1       |
+|   v6_79_U  | 256   | -    | yes    | v6_79    | ram_s2p | bram | 1       |
+|   v6_80_U  | 256   | -    | yes    | v6_80    | ram_s2p | bram | 1       |
+|   v6_81_U  | 256   | -    | yes    | v6_81    | ram_s2p | bram | 1       |
+|   v6_82_U  | 256   | -    | yes    | v6_82    | ram_s2p | bram | 1       |
+|   v6_83_U  | 256   | -    | yes    | v6_83    | ram_s2p | bram | 1       |
+|   v6_84_U  | 256   | -    | yes    | v6_84    | ram_s2p | bram | 1       |
+|   v6_85_U  | 256   | -    | yes    | v6_85    | ram_s2p | bram | 1       |
+|   v6_86_U  | 256   | -    | yes    | v6_86    | ram_s2p | bram | 1       |
+|   v6_87_U  | 256   | -    | yes    | v6_87    | ram_s2p | bram | 1       |
+|   v6_88_U  | 256   | -    | yes    | v6_88    | ram_s2p | bram | 1       |
+|   v6_89_U  | 256   | -    | yes    | v6_89    | ram_s2p | bram | 1       |
+|   v6_90_U  | 256   | -    | yes    | v6_90    | ram_s2p | bram | 1       |
+|   v6_91_U  | 256   | -    | yes    | v6_91    | ram_s2p | bram | 1       |
+|   v6_92_U  | 256   | -    | yes    | v6_92    | ram_s2p | bram | 1       |
+|   v6_93_U  | 256   | -    | yes    | v6_93    | ram_s2p | bram | 1       |
+|   v6_94_U  | 256   | -    | yes    | v6_94    | ram_s2p | bram | 1       |
+|   v6_95_U  | 256   | -    | yes    | v6_95    | ram_s2p | bram | 1       |
+|   v6_96_U  | 256   | -    | yes    | v6_96    | ram_s2p | bram | 1       |
+|   v6_97_U  | 256   | -    | yes    | v6_97    | ram_s2p | bram | 1       |
+|   v6_98_U  | 256   | -    | yes    | v6_98    | ram_s2p | bram | 1       |
+|   v6_99_U  | 256   | -    | yes    | v6_99    | ram_s2p | bram | 1       |
+|   v6_100_U | 256   | -    | yes    | v6_100   | ram_s2p | bram | 1       |
+|   v6_101_U | 256   | -    | yes    | v6_101   | ram_s2p | bram | 1       |
+|   v6_102_U | 256   | -    | yes    | v6_102   | ram_s2p | bram | 1       |
+|   v6_103_U | 256   | -    | yes    | v6_103   | ram_s2p | bram | 1       |
+|   v6_104_U | 256   | -    | yes    | v6_104   | ram_s2p | bram | 1       |
+|   v6_105_U | 256   | -    | yes    | v6_105   | ram_s2p | bram | 1       |
+|   v6_106_U | 256   | -    | yes    | v6_106   | ram_s2p | bram | 1       |
+|   v6_107_U | 256   | -    | yes    | v6_107   | ram_s2p | bram | 1       |
+|   v6_108_U | 256   | -    | yes    | v6_108   | ram_s2p | bram | 1       |
+|   v6_109_U | 256   | -    | yes    | v6_109   | ram_s2p | bram | 1       |
+|   v6_110_U | 256   | -    | yes    | v6_110   | ram_s2p | bram | 1       |
+|   v6_111_U | 256   | -    | yes    | v6_111   | ram_s2p | bram | 1       |
+|   v6_112_U | 256   | -    | yes    | v6_112   | ram_s2p | bram | 1       |
+|   v6_113_U | 256   | -    | yes    | v6_113   | ram_s2p | bram | 1       |
+|   v6_114_U | 256   | -    | yes    | v6_114   | ram_s2p | bram | 1       |
+|   v6_115_U | 256   | -    | yes    | v6_115   | ram_s2p | bram | 1       |
+|   v6_116_U | 256   | -    | yes    | v6_116   | ram_s2p | bram | 1       |
+|   v6_117_U | 256   | -    | yes    | v6_117   | ram_s2p | bram | 1       |
+|   v6_118_U | 256   | -    | yes    | v6_118   | ram_s2p | bram | 1       |
+|   v6_119_U | 256   | -    | yes    | v6_119   | ram_s2p | bram | 1       |
+|   v6_120_U | 256   | -    | yes    | v6_120   | ram_s2p | bram | 1       |
+|   v6_121_U | 256   | -    | yes    | v6_121   | ram_s2p | bram | 1       |
+|   v6_122_U | 256   | -    | yes    | v6_122   | ram_s2p | bram | 1       |
+|   v6_123_U | 256   | -    | yes    | v6_123   | ram_s2p | bram | 1       |
+|   v6_124_U | 256   | -    | yes    | v6_124   | ram_s2p | bram | 1       |
+|   v6_125_U | 256   | -    | yes    | v6_125   | ram_s2p | bram | 1       |
+|   v6_126_U | 256   | -    | yes    | v6_126   | ram_s2p | bram | 1       |
+|   v6_127_U | 256   | -    | yes    | v6_127   | ram_s2p | bram | 1       |
++------------+-------+------+--------+----------+---------+------+---------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Pragmas with Warnings
++----------+-------------------------------+--------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| Type     | Options                       | Location                             | Messages                                                                                                                         |
++----------+-------------------------------+--------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| resource | variable=v2 core=ram_s2p_bram | test_2mm_4096.cpp:41 in test_2mm, v2 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                      | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v3 core=ram_s2p_bram | test_2mm_4096.cpp:44 in test_2mm, v3 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                      | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v4 core=ram_s2p_bram | test_2mm_4096.cpp:47 in test_2mm, v4 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                      | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v5 core=ram_s2p_bram | test_2mm_4096.cpp:51 in test_2mm, v5 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                      | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v6 core=ram_s2p_bram | test_2mm_4096.cpp:56 in test_2mm, v6 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
++----------+-------------------------------+--------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+
+* Valid Pragma Syntax
++-----------------+------------------------------------+------------------------------------------+
+| Type            | Options                            | Location                                 |
++-----------------+------------------------------------+------------------------------------------+
+| interface       | s_axilite port=return bundle=ctrl  | test_2mm_4096.cpp:31 in test_2mm, return |
+| interface       | s_axilite port=v0 bundle=ctrl      | test_2mm_4096.cpp:32 in test_2mm, v0     |
+| interface       | s_axilite port=v1 bundle=ctrl      | test_2mm_4096.cpp:33 in test_2mm, v1     |
+| interface       | bram port=v2                       | test_2mm_4096.cpp:34 in test_2mm, v2     |
+| interface       | bram port=v3                       | test_2mm_4096.cpp:35 in test_2mm, v3     |
+| interface       | bram port=v4                       | test_2mm_4096.cpp:36 in test_2mm, v4     |
+| interface       | bram port=v5                       | test_2mm_4096.cpp:37 in test_2mm, v5     |
+| array_partition | variable=v2 cyclic factor=4 dim=1  | test_2mm_4096.cpp:39 in test_2mm, v2     |
+| array_partition | variable=v2 cyclic factor=4 dim=2  | test_2mm_4096.cpp:40 in test_2mm, v2     |
+| array_partition | variable=v3 cyclic factor=8 dim=1  | test_2mm_4096.cpp:43 in test_2mm, v3     |
+| array_partition | variable=v4 cyclic factor=16 dim=2 | test_2mm_4096.cpp:46 in test_2mm, v4     |
+| array_partition | variable=v5 cyclic factor=8 dim=1  | test_2mm_4096.cpp:49 in test_2mm, v5     |
+| array_partition | variable=v5 cyclic factor=4 dim=2  | test_2mm_4096.cpp:50 in test_2mm, v5     |
+| array_partition | variable=v6 cyclic factor=8 dim=1  | test_2mm_4096.cpp:54 in test_2mm, v6     |
+| array_partition | variable=v6 cyclic factor=16 dim=2 | test_2mm_4096.cpp:55 in test_2mm, v6     |
+| pipeline        | II=5                               | test_2mm_4096.cpp:61 in test_2mm         |
+| pipeline        | II=6                               | test_2mm_4096.cpp:996 in test_2mm        |
++-----------------+------------------------------------+------------------------------------------+
+
+

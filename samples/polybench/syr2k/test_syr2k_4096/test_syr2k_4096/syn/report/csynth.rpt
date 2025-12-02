@@ -1,0 +1,160 @@
+
+
+================================================================
+== Synthesis Summary Report of 'test_syr2k'
+================================================================
++ General Information: 
+    * Date:           Tue Nov 25 15:57:12 2025
+    * Version:        2022.2 (Build 3670227 on Oct 13 2022)
+    * Project:        test_syr2k_4096
+    * Solution:       test_syr2k_4096 (Vivado IP Flow Target)
+    * Product family: artix7
+    * Target device:  xc7a100t-csg324-1
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +----------------------------------------------------+------+------+--------------+-----------+----------+--------------+-------------+----------+------+--------+-----------+-----------+-----+
+    |                       Modules                      | Issue|      |   Latency    |  Latency  | Iteration|              |     Trip    |          |      |        |           |           |     |
+    |                       & Loops                      | Type | Slack|   (cycles)   |    (ns)   |  Latency |   Interval   |    Count    | Pipelined| BRAM |   DSP  |     FF    |    LUT    | URAM|
+    +----------------------------------------------------+------+------+--------------+-----------+----------+--------------+-------------+----------+------+--------+-----------+-----------+-----+
+    |+ test_syr2k                                        |     -|  0.09|  137438953497|  1.374e+12|         -|  137438953498|            -|        no|     -|  8 (3%)|  1664 (1%)|  1525 (2%)|    -|
+    | o VITIS_LOOP_43_1_VITIS_LOOP_44_2_VITIS_LOOP_45_3  |     -|  7.30|  137438953495|  1.374e+12|        26|             2|  68719476736|       yes|     -|       -|          -|          -|    -|
+    +----------------------------------------------------+------+------+--------------+-----------+----------+--------------+-------------+----------+------+--------+-----------+-----------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 5             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL     | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER     | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER   | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR   | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | v0       | 0x10   | 32    | W      | Data signal of v0                |                                                                      |
+| s_axi_ctrl | v1       | 0x18   | 32    | W      | Data signal of v1                |                                                                      |
++------------+----------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* BRAM
++-----------+------------+---------------+
+| Interface | Data Width | Address Width |
++-----------+------------+---------------+
+| v2_PORTA  | 32         | 32            |
+| v2_PORTB  | 32         | 32            |
+| v3_PORTA  | 32         | 32            |
+| v3_PORTB  | 32         | 32            |
+| v4_PORTA  | 32         | 32            |
+| v4_PORTB  | 32         | 32            |
++-----------+------------+---------------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+----------+
+| Argument | Direction | Datatype |
++----------+-----------+----------+
+| v0       | in        | float    |
+| v1       | in        | float    |
+| v2       | inout     | float*   |
+| v3       | in        | float*   |
+| v4       | in        | float*   |
++----------+-----------+----------+
+
+* SW-to-HW Mapping
++----------+--------------+-----------+------------------------------+
+| Argument | HW Interface | HW Type   | HW Info                      |
++----------+--------------+-----------+------------------------------+
+| v0       | s_axi_ctrl   | register  | name=v0 offset=0x10 range=32 |
+| v1       | s_axi_ctrl   | register  | name=v1 offset=0x18 range=32 |
+| v2       | v2_PORTA     | interface |                              |
+| v2       | v2_PORTB     | interface |                              |
+| v3       | v3_PORTA     | interface |                              |
+| v3       | v3_PORTB     | interface |                              |
+| v4       | v4_PORTA     | interface |                              |
+| v4       | v4_PORTB     | interface |                              |
++----------+--------------+-----------+------------------------------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++-------------------------------------+-----+--------+------------+------+---------+---------+
+| Name                                | DSP | Pragma | Variable   | Op   | Impl    | Latency |
++-------------------------------------+-----+--------+------------+------+---------+---------+
+| + test_syr2k                        | 8   |        |            |      |         |         |
+|   add_ln53_fu_343_p2                | -   |        | add_ln53   | add  | fabric  | 0       |
+|   add_ln43_1_fu_244_p2              | -   |        | add_ln43_1 | add  | fabric  | 0       |
+|   add_ln43_fu_253_p2                | -   |        | add_ln43   | add  | fabric  | 0       |
+|   add_ln44_fu_291_p2                | -   |        | add_ln44   | add  | fabric  | 0       |
+|   add_ln53_1_fu_407_p2              | -   |        | add_ln53_1 | add  | fabric  | 0       |
+|   add_ln48_fu_450_p2                | -   |        | add_ln48   | add  | fabric  | 0       |
+|   add_ln57_fu_469_p2                | -   |        | add_ln57   | add  | fabric  | 0       |
+|   sub_ln47_fu_481_p2                | -   |        | sub_ln47   | sub  | fabric  | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U2  | 3   |        | v9         | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U2  | 3   |        | v12        | fmul | maxdsp  | 3       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U3  | 3   |        | v15        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1 | 2   |        | v16        | fadd | fulldsp | 6       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U3  | 3   |        | v17        | fmul | maxdsp  | 3       |
+|   fadd_32ns_32ns_32_7_full_dsp_1_U1 | 2   |        | v19        | fadd | fulldsp | 6       |
+|   add_ln45_fu_494_p2                | -   |        | add_ln45   | add  | fabric  | 0       |
+|   add_ln44_1_fu_309_p2              | -   |        | add_ln44_1 | add  | fabric  | 0       |
++-------------------------------------+-----+--------+------------+------+---------+---------+
+
+
+================================================================
+== Bind Storage Report
+================================================================
+  No bind storage info in design
+
+================================================================
+== Pragma Report
+================================================================
+* Pragmas with Warnings
++----------+-------------------------------+------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| Type     | Options                       | Location                                 | Messages                                                                                                                         |
++----------+-------------------------------+------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+| resource | variable=v2 core=ram_s2p_bram | test_syr2k_4096.cpp:37 in test_syr2k, v2 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                          | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v3 core=ram_s2p_bram | test_syr2k_4096.cpp:39 in test_syr2k, v3 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                          | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
+| resource | variable=v4 core=ram_s2p_bram | test_syr2k_4096.cpp:41 in test_syr2k, v4 | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead                                                       |
+|          |                               |                                          | The resource pragma (bind_storage) on top-level function argument, in 'call' is unsupported, please use INTERFACE pragma instead |
++----------+-------------------------------+------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------+
+
+* Valid Pragma Syntax
++-----------+-----------------------------------+----------------------------------------------+
+| Type      | Options                           | Location                                     |
++-----------+-----------------------------------+----------------------------------------------+
+| interface | s_axilite port=return bundle=ctrl | test_syr2k_4096.cpp:30 in test_syr2k, return |
+| interface | s_axilite port=v0 bundle=ctrl     | test_syr2k_4096.cpp:31 in test_syr2k, v0     |
+| interface | s_axilite port=v1 bundle=ctrl     | test_syr2k_4096.cpp:32 in test_syr2k, v1     |
+| interface | bram port=v2                      | test_syr2k_4096.cpp:33 in test_syr2k, v2     |
+| interface | bram port=v3                      | test_syr2k_4096.cpp:34 in test_syr2k, v3     |
+| interface | bram port=v4                      | test_syr2k_4096.cpp:35 in test_syr2k, v4     |
+| pipeline  | II=2                              | test_syr2k_4096.cpp:46 in test_syr2k         |
++-----------+-----------------------------------+----------------------------------------------+
+
+

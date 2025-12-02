@@ -1,0 +1,12 @@
+<pragmas>
+<pragma file="test_syr2k_4096.cpp" line="46" pragmaType="pipeline" parentfunction="test_syr2k" off="0" ii="2" rewind="0" style=""/>
+<pragma file="test_syr2k_4096.cpp" line="30" pragmaType="interface" parentfunction="test_syr2k" mode="s_axilite" port="" bundle="ctrl" offset="-1" name="" clock="" impl="" register="0"/>
+<pragma file="test_syr2k_4096.cpp" line="31" pragmaType="interface" parentfunction="test_syr2k" mode="s_axilite" port="v0" bundle="ctrl" offset="-1" name="" clock="" impl="" register="0"/>
+<pragma file="test_syr2k_4096.cpp" line="32" pragmaType="interface" parentfunction="test_syr2k" mode="s_axilite" port="v1" bundle="ctrl" offset="-1" name="" clock="" impl="" register="0"/>
+<pragma file="test_syr2k_4096.cpp" line="33" pragmaType="interface" parentfunction="test_syr2k" mode="ap_memory" port="v2" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_syr2k_4096.cpp" line="34" pragmaType="interface" parentfunction="test_syr2k" mode="ap_memory" port="v3" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_syr2k_4096.cpp" line="35" pragmaType="interface" parentfunction="test_syr2k" mode="ap_memory" port="v4" storage_type="-1" impl="-1" latency="-1" name="" depth="-1"/>
+<pragma file="test_syr2k_4096.cpp" line="37" pragmaType="bind_storage" parentfunction="test_syr2k" op="666" impl="25" latency="-1" variable="v2"/>
+<pragma file="test_syr2k_4096.cpp" line="39" pragmaType="bind_storage" parentfunction="test_syr2k" op="666" impl="25" latency="-1" variable="v3"/>
+<pragma file="test_syr2k_4096.cpp" line="41" pragmaType="bind_storage" parentfunction="test_syr2k" op="666" impl="25" latency="-1" variable="v4"/>
+</pragmas>

@@ -1,0 +1,4 @@
+test_syr2k_fadd_32ns_32ns_32_7_full_dsp_1
+test_syr2k_fmul_32ns_32ns_32_4_max_dsp_1
+test_syr2k_ctrl_s_axi
+test_syr2k

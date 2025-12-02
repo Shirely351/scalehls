@@ -1,0 +1,263 @@
+<profile>
+
+<section name = "Vitis HLS Report for 'test_syr2k'" level="0">
+<item name = "Date">Tue Nov 25 15:57:12 2025
+</item>
+<item name = "Version">2022.2 (Build 3670227 on Oct 13 2022)</item>
+<item name = "Project">test_syr2k_4096</item>
+<item name = "Solution">test_syr2k_4096 (Vivado IP Flow Target)</item>
+<item name = "Product family">artix7</item>
+<item name = "Target device">xc7a100t-csg324-1</item>
+</section>
+
+<section name = "Performance Estimates" level="0">
+<item name = "Timing">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="4">Clock, Target, Estimated, Uncertainty</keys>
+<column name="ap_clk">10.00 ns, 7.209 ns, 2.70 ns</column>
+</table>
+</item>
+</section>
+</item>
+<item name = "Latency">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="8">, min, max, min, max, min, max, Type</keys>
+<column name="">137438953497, 137438953497, 1.4e+03 sec, 1.4e+03 sec, 137438953498, 137438953498, no</column>
+</table>
+</item>
+<item name = "Detail">
+<section name = "" level="1">
+<item name = "Instance"><table name="" hasTotal="0">
+<keys size="9">Instance, Module, min, max, min, max, min, max, Type</keys>
+</table>
+</item>
+<item name = "Loop"><table name="" hasTotal="0">
+<keys size="8">Loop Name, min, max, Latency, achieved, target, Count, Pipelined</keys>
+<column name="- VITIS_LOOP_43_1_VITIS_LOOP_44_2_VITIS_LOOP_45_3">137438953495, 137438953495, 26, 2, 2, 68719476736, yes</column>
+</table>
+</item>
+</section>
+</item>
+</section>
+</item>
+</section>
+
+<section name = "Utilization Estimates" level="0">
+<item name = "Summary"><table name="" hasTotal="1">
+<keys size="6">Name, BRAM_18K, DSP, FF, LUT, URAM</keys>
+<column name="DSP">-, -, -, -, -</column>
+<column name="Expression">-, -, 0, 547, -</column>
+<column name="FIFO">-, -, -, -, -</column>
+<column name="Instance">0, 8, 704, 679, -</column>
+<column name="Memory">-, -, -, -, -</column>
+<column name="Multiplexer">-, -, -, 171, -</column>
+<column name="Register">-, -, 960, 128, -</column>
+<specialColumn name="Available">270, 240, 126800, 63400, 0</specialColumn>
+<specialColumn name="Utilization (%)">0, 3, 1, 2, 0</specialColumn>
+</table>
+</item>
+<item name = "Detail">
+<section name = "" level="1">
+<item name = "Instance"><table name="" hasTotal="1">
+<keys size="7">Instance, Module, BRAM_18K, DSP, FF, LUT, URAM</keys>
+<column name="ctrl_s_axi_U">ctrl_s_axi, 0, 0, 112, 168, 0</column>
+<column name="fadd_32ns_32ns_32_7_full_dsp_1_U1">fadd_32ns_32ns_32_7_full_dsp_1, 0, 2, 306, 231, 0</column>
+<column name="fmul_32ns_32ns_32_4_max_dsp_1_U2">fmul_32ns_32ns_32_4_max_dsp_1, 0, 3, 143, 140, 0</column>
+<column name="fmul_32ns_32ns_32_4_max_dsp_1_U3">fmul_32ns_32ns_32_4_max_dsp_1, 0, 3, 143, 140, 0</column>
+</table>
+</item>
+<item name = "DSP"><table name="" hasTotal="0">
+<keys size="3">Instance, Module, Expression</keys>
+</table>
+</item>
+<item name = "Memory"><table name="" hasTotal="1">
+<keys size="10">Memory, Module, BRAM_18K, FF, LUT, URAM, Words, Bits, Banks, W*Bits*Banks</keys>
+</table>
+</item>
+<item name = "FIFO"><table name="" hasTotal="1">
+<keys size="8">Name, BRAM_18K, FF, LUT, URAM, Depth, Bits, Size:D*B</keys>
+</table>
+</item>
+<item name = "Expression"><table name="" hasTotal="1">
+<keys size="7">Variable Name, Operation, DSP, FF, LUT, Bitwidth P0, Bitwidth P1</keys>
+<column name="add_ln43_1_fu_244_p2">+, 0, 0, 44, 37, 1</column>
+<column name="add_ln43_fu_253_p2">+, 0, 0, 20, 13, 1</column>
+<column name="add_ln44_1_fu_309_p2">+, 0, 0, 33, 26, 1</column>
+<column name="add_ln44_fu_291_p2">+, 0, 0, 20, 13, 1</column>
+<column name="add_ln45_fu_494_p2">+, 0, 0, 20, 13, 1</column>
+<column name="add_ln48_fu_450_p2">+, 0, 0, 31, 24, 24</column>
+<column name="add_ln53_1_fu_407_p2">+, 0, 0, 31, 24, 24</column>
+<column name="add_ln53_fu_343_p2">+, 0, 0, 31, 24, 24</column>
+<column name="add_ln57_fu_469_p2">+, 0, 0, 31, 24, 24</column>
+<column name="sub_ln47_fu_481_p2">-, 0, 0, 20, 13, 13</column>
+<column name="and_ln43_fu_285_p2">and, 0, 0, 2, 1, 1</column>
+<column name="cmp124_fu_366_p2">icmp, 0, 0, 12, 13, 1</column>
+<column name="cmp12_mid1_fu_361_p2">icmp, 0, 0, 12, 13, 1</column>
+<column name="icmp_ln43_fu_238_p2">icmp, 0, 0, 20, 37, 38</column>
+<column name="icmp_ln44_fu_259_p2">icmp, 0, 0, 16, 26, 25</column>
+<column name="icmp_ln45_fu_279_p2">icmp, 0, 0, 12, 13, 14</column>
+<column name="or_ln44_fu_385_p2">or, 0, 0, 2, 1, 1</column>
+<column name="select_ln43_1_fu_352_p3">select, 0, 0, 13, 1, 13</column>
+<column name="select_ln43_2_fu_371_p3">select, 0, 0, 2, 1, 1</column>
+<column name="select_ln43_3_fu_378_p3">select, 0, 0, 24, 1, 24</column>
+<column name="select_ln43_4_fu_413_p3">select, 0, 0, 12, 1, 1</column>
+<column name="select_ln43_fu_265_p3">select, 0, 0, 13, 1, 1</column>
+<column name="select_ln44_1_fu_433_p3">select, 0, 0, 24, 1, 24</column>
+<column name="select_ln44_2_fu_301_p3">select, 0, 0, 13, 1, 13</column>
+<column name="select_ln44_3_fu_315_p3">select, 0, 0, 26, 1, 1</column>
+<column name="select_ln44_fu_389_p3">select, 0, 0, 13, 1, 1</column>
+<column name="select_ln48_fu_419_p3">select, 0, 0, 12, 1, 12</column>
+<column name="v18_fu_534_p3">select, 0, 0, 32, 1, 32</column>
+<column name="ap_enable_pp0">xor, 0, 0, 2, 1, 2</column>
+<column name="ap_enable_reg_pp0_iter1">xor, 0, 0, 2, 2, 1</column>
+<column name="xor_ln43_fu_273_p2">xor, 0, 0, 2, 1, 2</column>
+</table>
+</item>
+<item name = "Multiplexer"><table name="" hasTotal="1">
+<keys size="5">Name, LUT, Input Size, Bits, Total Bits</keys>
+<column name="ap_NS_fsm">21, 5, 1, 5</column>
+<column name="ap_enable_reg_pp0_iter1">9, 2, 1, 2</column>
+<column name="ap_enable_reg_pp0_iter12">9, 2, 1, 2</column>
+<column name="grp_fu_185_p0">13, 3, 32, 96</column>
+<column name="grp_fu_185_p1">13, 3, 32, 96</column>
+<column name="grp_fu_189_p0">13, 3, 32, 96</column>
+<column name="grp_fu_189_p1">13, 3, 32, 96</column>
+<column name="grp_fu_193_p0">13, 3, 32, 96</column>
+<column name="grp_fu_193_p1">13, 3, 32, 96</column>
+<column name="indvar_flatten27_fu_102">9, 2, 37, 74</column>
+<column name="indvar_flatten_fu_94">9, 2, 26, 52</column>
+<column name="v2_WEN_A">9, 2, 4, 8</column>
+<column name="v5_fu_98">9, 2, 13, 26</column>
+<column name="v6_fu_90">9, 2, 13, 26</column>
+<column name="v7_fu_86">9, 2, 13, 26</column>
+</table>
+</item>
+<item name = "Register"><table name="" hasTotal="1">
+<keys size="5">Name, FF, LUT, Bits, Const Bits</keys>
+<column name="add_ln43_reg_611">13, 0, 13, 0</column>
+<column name="and_ln43_reg_627">1, 0, 1, 0</column>
+<column name="ap_CS_fsm">4, 0, 4, 0</column>
+<column name="ap_enable_reg_pp0_iter0">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter1">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter10">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter11">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter12">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter2">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter3">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter4">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter5">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter6">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter7">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter8">1, 0, 1, 0</column>
+<column name="ap_enable_reg_pp0_iter9">1, 0, 1, 0</column>
+<column name="bitcast_ln44_1_reg_686">32, 0, 32, 0</column>
+<column name="bitcast_ln44_reg_681">32, 0, 32, 0</column>
+<column name="empty_11_reg_634">12, 0, 12, 0</column>
+<column name="icmp_ln43_reg_602">1, 0, 1, 0</column>
+<column name="icmp_ln44_reg_618">1, 0, 1, 0</column>
+<column name="indvar_flatten27_fu_102">37, 0, 37, 0</column>
+<column name="indvar_flatten_fu_94">26, 0, 26, 0</column>
+<column name="select_ln43_2_reg_646">1, 0, 1, 0</column>
+<column name="select_ln44_2_reg_640">13, 0, 13, 0</column>
+<column name="tmp_4_reg_677">1, 0, 1, 0</column>
+<column name="trunc_ln43_reg_596">12, 0, 12, 0</column>
+<column name="v0_read_reg_584">32, 0, 32, 0</column>
+<column name="v12_reg_722">32, 0, 32, 0</column>
+<column name="v15_reg_727">32, 0, 32, 0</column>
+<column name="v16_reg_737">32, 0, 32, 0</column>
+<column name="v17_reg_742">32, 0, 32, 0</column>
+<column name="v18_reg_732">32, 0, 32, 0</column>
+<column name="v19_reg_747">32, 0, 32, 0</column>
+<column name="v1_read_reg_579">32, 0, 32, 0</column>
+<column name="v2_addr_reg_661">24, 0, 24, 0</column>
+<column name="v2_load_reg_691">32, 0, 32, 0</column>
+<column name="v3_load_1_reg_701">32, 0, 32, 0</column>
+<column name="v4_load_1_reg_696">32, 0, 32, 0</column>
+<column name="v5_1_reg_589">13, 0, 13, 0</column>
+<column name="v5_fu_98">13, 0, 13, 0</column>
+<column name="v6_fu_90">13, 0, 13, 0</column>
+<column name="v7_fu_86">13, 0, 13, 0</column>
+<column name="v7_load_reg_606">13, 0, 13, 0</column>
+<column name="v8_reg_716">32, 0, 32, 0</column>
+<column name="v8_reg_716_pp0_iter3_reg">32, 0, 32, 0</column>
+<column name="select_ln43_2_reg_646">64, 32, 1, 0</column>
+<column name="tmp_4_reg_677">64, 32, 1, 0</column>
+<column name="v18_reg_732">64, 32, 32, 0</column>
+<column name="v2_addr_reg_661">64, 32, 24, 0</column>
+</table>
+</item>
+</section>
+</item>
+</section>
+
+<section name = "Interface" level="0">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="6">RTL Ports, Dir, Bits, Protocol, Source Object, C Type</keys>
+<column name="s_axi_ctrl_AWVALID">in, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_AWREADY">out, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_AWADDR">in, 5, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_WVALID">in, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_WREADY">out, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_WDATA">in, 32, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_WSTRB">in, 4, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_ARVALID">in, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_ARREADY">out, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_ARADDR">in, 5, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_RVALID">out, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_RREADY">in, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_RDATA">out, 32, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_RRESP">out, 2, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_BVALID">out, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_BREADY">in, 1, s_axi, ctrl, scalar</column>
+<column name="s_axi_ctrl_BRESP">out, 2, s_axi, ctrl, scalar</column>
+<column name="ap_clk">in, 1, ap_ctrl_hs, test_syr2k, return value</column>
+<column name="ap_rst_n">in, 1, ap_ctrl_hs, test_syr2k, return value</column>
+<column name="interrupt">out, 1, ap_ctrl_hs, test_syr2k, return value</column>
+<column name="v2_Addr_A">out, 32, bram, v2, array</column>
+<column name="v2_EN_A">out, 1, bram, v2, array</column>
+<column name="v2_WEN_A">out, 4, bram, v2, array</column>
+<column name="v2_Din_A">out, 32, bram, v2, array</column>
+<column name="v2_Dout_A">in, 32, bram, v2, array</column>
+<column name="v2_Clk_A">out, 1, bram, v2, array</column>
+<column name="v2_Rst_A">out, 1, bram, v2, array</column>
+<column name="v2_Addr_B">out, 32, bram, v2, array</column>
+<column name="v2_EN_B">out, 1, bram, v2, array</column>
+<column name="v2_WEN_B">out, 4, bram, v2, array</column>
+<column name="v2_Din_B">out, 32, bram, v2, array</column>
+<column name="v2_Dout_B">in, 32, bram, v2, array</column>
+<column name="v2_Clk_B">out, 1, bram, v2, array</column>
+<column name="v2_Rst_B">out, 1, bram, v2, array</column>
+<column name="v3_Addr_A">out, 32, bram, v3, array</column>
+<column name="v3_EN_A">out, 1, bram, v3, array</column>
+<column name="v3_WEN_A">out, 4, bram, v3, array</column>
+<column name="v3_Din_A">out, 32, bram, v3, array</column>
+<column name="v3_Dout_A">in, 32, bram, v3, array</column>
+<column name="v3_Clk_A">out, 1, bram, v3, array</column>
+<column name="v3_Rst_A">out, 1, bram, v3, array</column>
+<column name="v3_Addr_B">out, 32, bram, v3, array</column>
+<column name="v3_EN_B">out, 1, bram, v3, array</column>
+<column name="v3_WEN_B">out, 4, bram, v3, array</column>
+<column name="v3_Din_B">out, 32, bram, v3, array</column>
+<column name="v3_Dout_B">in, 32, bram, v3, array</column>
+<column name="v3_Clk_B">out, 1, bram, v3, array</column>
+<column name="v3_Rst_B">out, 1, bram, v3, array</column>
+<column name="v4_Addr_A">out, 32, bram, v4, array</column>
+<column name="v4_EN_A">out, 1, bram, v4, array</column>
+<column name="v4_WEN_A">out, 4, bram, v4, array</column>
+<column name="v4_Din_A">out, 32, bram, v4, array</column>
+<column name="v4_Dout_A">in, 32, bram, v4, array</column>
+<column name="v4_Clk_A">out, 1, bram, v4, array</column>
+<column name="v4_Rst_A">out, 1, bram, v4, array</column>
+<column name="v4_Addr_B">out, 32, bram, v4, array</column>
+<column name="v4_EN_B">out, 1, bram, v4, array</column>
+<column name="v4_WEN_B">out, 4, bram, v4, array</column>
+<column name="v4_Din_B">out, 32, bram, v4, array</column>
+<column name="v4_Dout_B">in, 32, bram, v4, array</column>
+<column name="v4_Clk_B">out, 1, bram, v4, array</column>
+<column name="v4_Rst_B">out, 1, bram, v4, array</column>
+</table>
+</item>
+</section>
+</profile>

@@ -1,0 +1,48 @@
+<profile>
+
+<section name = "Vitis HLS Report for 'test_3mm'" level="0">
+<item name = "Date">Tue Nov 25 15:56:48 2025
+</item>
+<item name = "Version">2022.2 (Build 3670227 on Oct 13 2022)</item>
+<item name = "Project">test_3mm_4096</item>
+<item name = "Solution">test_3mm_4096 (Vivado IP Flow Target)</item>
+<item name = "Product family">artix7</item>
+<item name = "Target device">xc7a100t-csg324-1</item>
+</section>
+
+<section name = "Performance Estimates" level="0">
+<item name = "Timing">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="4">Clock, Target, Estimated, Uncertainty</keys>
+<column name="ap_clk">10.00 ns, 6.989 ns, 2.70 ns</column>
+</table>
+</item>
+</section>
+</item>
+<item name = "Latency">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="8">, min, max, min, max, min, max, Type</keys>
+<column name="">8589934625, 8589934625, 85.899 sec, 85.899 sec, 8589934626, 8589934626, no</column>
+</table>
+</item>
+<item name = "Detail">
+<section name = "" level="1">
+<item name = "Instance"><table name="" hasTotal="0">
+<keys size="9">Instance, Module, min, max, min, max, min, max, Type</keys>
+<column name="grp_test_3mm_Pipeline_VITIS_LOOP_65_1_VITIS_LOOP_66_2_VITIS_LOOP_67_3_fu_890">test_3mm_Pipeline_VITIS_LOOP_65_1_VITIS_LOOP_66_2_VITIS_LOOP_67_3, 3758096399, 3758096399, 37.581 sec, 37.581 sec, 3758096399, 3758096399, no</column>
+<column name="grp_test_3mm_Pipeline_VITIS_LOOP_992_4_VITIS_LOOP_993_5_VITIS_LOOP_994_6_fu_1198">test_3mm_Pipeline_VITIS_LOOP_992_4_VITIS_LOOP_993_5_VITIS_LOOP_994_6, 4294967311, 4294967311, 42.950 sec, 42.950 sec, 4294967311, 4294967311, no</column>
+<column name="grp_test_3mm_Pipeline_VITIS_LOOP_1919_7_VITIS_LOOP_1920_8_VITIS_LOOP_1921_9_fu_1506">test_3mm_Pipeline_VITIS_LOOP_1919_7_VITIS_LOOP_1920_8_VITIS_LOOP_1921_9, 4294967311, 4294967311, 42.950 sec, 42.950 sec, 4294967311, 4294967311, no</column>
+</table>
+</item>
+<item name = "Loop"><table name="" hasTotal="0">
+<keys size="8">Loop Name, min, max, Latency, achieved, target, Count, Pipelined</keys>
+</table>
+</item>
+</section>
+</item>
+</section>
+</item>
+</section>
+</profile>

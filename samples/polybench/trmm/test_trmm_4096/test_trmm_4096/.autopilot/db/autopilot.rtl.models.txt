@@ -1,0 +1,4 @@
+test_trmm_fadd_32ns_32ns_32_7_full_dsp_1
+test_trmm_fmul_32ns_32ns_32_4_max_dsp_1
+test_trmm_ctrl_s_axi
+test_trmm

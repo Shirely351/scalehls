@@ -1,0 +1,33 @@
+--- !Passed
+Pass:            reflow-pragma-preprocess
+Name:            PragmaResourceTopArg
+DebugLoc:        { File: test_syr2k_4096.cpp, Line: 37, Column: 9 }
+Function:        _Z10test_syr2kffPA4096_fS0_S0_
+Args:            
+  - String:          'The resource pragma (bind_storage) on top-level function argument, in '''
+  - Pragma:          call
+    DebugLoc:        { File: test_syr2k_4096.cpp, Line: 37, Column: 9 }
+  - String:          ''' is unsupported, please use INTERFACE pragma instead'
+...
+--- !Passed
+Pass:            reflow-pragma-preprocess
+Name:            PragmaResourceTopArg
+DebugLoc:        { File: test_syr2k_4096.cpp, Line: 39, Column: 9 }
+Function:        _Z10test_syr2kffPA4096_fS0_S0_
+Args:            
+  - String:          'The resource pragma (bind_storage) on top-level function argument, in '''
+  - Pragma:          call
+    DebugLoc:        { File: test_syr2k_4096.cpp, Line: 39, Column: 9 }
+  - String:          ''' is unsupported, please use INTERFACE pragma instead'
+...
+--- !Passed
+Pass:            reflow-pragma-preprocess
+Name:            PragmaResourceTopArg
+DebugLoc:        { File: test_syr2k_4096.cpp, Line: 41, Column: 9 }
+Function:        _Z10test_syr2kffPA4096_fS0_S0_
+Args:            
+  - String:          'The resource pragma (bind_storage) on top-level function argument, in '''
+  - Pragma:          call
+    DebugLoc:        { File: test_syr2k_4096.cpp, Line: 41, Column: 9 }
+  - String:          ''' is unsupported, please use INTERFACE pragma instead'
+...
