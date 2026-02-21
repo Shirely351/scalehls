@@ -201,27 +201,131 @@ bool scalehls::isFullyPartitioned(MemRefType memrefType) {
 // returned as well.
 int64_t scalehls::getPartitionFactors(MemRefType memrefType,
                                       SmallVector<int64_t, 8> *factors) {
-  auto shape = memrefType.getShape();
   auto layoutMap = memrefType.getLayout().getAffineMap();
   int64_t accumFactor = 1;
 
-  for (int64_t dim = 0; dim < memrefType.getRank(); ++dim) {
+  // For partitioned arrays, the layout map has more results than the original rank.
+  // We need to search through all results to find mod operations for each dimension.
+  int64_t rank = memrefType.getRank();
+  
+  llvm::errs() << "[DEBUG getPartitionFactors] rank=" << rank 
+               << ", layoutMap=" << layoutMap << "\n";
+  
+  for (int64_t dim = 0; dim < rank; ++dim) {
     int64_t factor = 1;
-    auto expr = layoutMap.getResult(dim);
-
-    if (auto binaryExpr = expr.dyn_cast<AffineBinaryOpExpr>())
-      if (auto rhsExpr = binaryExpr.getRHS().dyn_cast<AffineConstantExpr>()) {
-        if (expr.getKind() == AffineExprKind::Mod)
-          factor = rhsExpr.getValue();
-        else if (expr.getKind() == AffineExprKind::FloorDiv)
-          factor = (shape[dim] + rhsExpr.getValue() - 1) / rhsExpr.getValue();
+    
+    // Search through all layout map results to find the mod operation for this dimension
+    // We check the dimension variable in the mod expression, not the position of the result
+    for (unsigned resultIdx = 0; resultIdx < layoutMap.getNumResults(); ++resultIdx) {
+      auto expr = layoutMap.getResult(resultIdx);
+      
+      if (auto binaryExpr = expr.dyn_cast<AffineBinaryOpExpr>()) {
+        if (expr.getKind() == AffineExprKind::Mod) {
+          // Check if the LHS is the dimension variable we're looking for
+          if (auto dimExpr = binaryExpr.getLHS().dyn_cast<AffineDimExpr>()) {
+            if (dimExpr.getPosition() == static_cast<unsigned>(dim)) {
+              // Found the mod operation for this dimension
+              if (auto rhsExpr = binaryExpr.getRHS().dyn_cast<AffineConstantExpr>()) {
+                factor = rhsExpr.getValue();
+                llvm::errs() << "  dim" << dim << ": found mod at result[" 
+                             << resultIdx << "], factor=" << factor << "\n";
+                break;
+              }
+            }
+          }
+        }
       }
+    }
 
     accumFactor *= factor;
     if (factors != nullptr)
       factors->push_back(factor);
   }
 
+  llvm::errs() << "  final factors=[";
+  if (factors != nullptr) {
+    for (size_t i = 0; i < factors->size(); ++i) {
+      if (i > 0) llvm::errs() << ",";
+      llvm::errs() << (*factors)[i];
+    }
+  }
+  llvm::errs() << "]\n";
+
+  return accumFactor;
+}
+
+/// Calculate partition factors by analyzing access operations
+int64_t scalehls::getPartitionFactorsFromAccesses(Value memref, Operation *op,
+                                                  SmallVector<int64_t, 8> *factors) {
+  auto memrefType = memref.getType().cast<MemRefType>();
+  int64_t rank = memrefType.getRank();
+  int64_t accumFactor = 1;
+  
+  // Initialize factors
+  SmallVector<int64_t, 8> localFactors(rank, 1);
+  SmallVector<int64_t, 8> maxPartitionIndices(rank, -1);
+  
+  // Walk through the operation to find accesses to this memref
+  op->walk([&](Operation *accessOp) {
+    Value accessedMemref;
+    ArrayAttr partIndices = nullptr;
+    IntegerAttr muxSize = nullptr;
+    
+    // Check affine load/store
+    if (auto loadOp = dyn_cast<AffineLoadOp>(accessOp)) {
+      if (loadOp.getMemRef() == memref) {
+        accessedMemref = loadOp.getMemRef();
+        partIndices = accessOp->getAttrOfType<ArrayAttr>("partition_indices");
+        muxSize = accessOp->getAttrOfType<IntegerAttr>("max_mux_size");
+      }
+    } else if (auto storeOp = dyn_cast<AffineStoreOp>(accessOp)) {
+      if (storeOp.getMemRef() == memref) {
+        accessedMemref = storeOp.getMemRef();
+        partIndices = accessOp->getAttrOfType<ArrayAttr>("partition_indices");
+        muxSize = accessOp->getAttrOfType<IntegerAttr>("max_mux_size");
+      }
+    }
+    
+    if (!accessedMemref)
+      return;
+    
+    // Process partition_indices
+    if (partIndices) {
+      // If max_mux_size is present, use it for dimensions with partition_indices=-1
+      if (muxSize) {
+        int64_t partitionFactor = muxSize.getInt();
+        for (unsigned dim = 0; dim < partIndices.size() && dim < rank; ++dim) {
+          auto idx = partIndices[dim].cast<IntegerAttr>().getInt();
+          if (idx == -1) {
+            // This dimension needs mux, use max_mux_size as partition factor
+            localFactors[dim] = std::max(localFactors[dim], partitionFactor);
+          } else {
+            // This dimension has a specific partition index, track it for later
+            maxPartitionIndices[dim] = std::max(maxPartitionIndices[dim], idx);
+          }
+        }
+      } else {
+        // No max_mux_size, infer from partition_indices values
+        for (unsigned dim = 0; dim < partIndices.size() && dim < rank; ++dim) {
+          auto idx = partIndices[dim].cast<IntegerAttr>().getInt();
+          if (idx != -1) {
+            maxPartitionIndices[dim] = std::max(maxPartitionIndices[dim], idx);
+          }
+        }
+      }
+    }
+  });
+  
+  // Convert max partition indices to factors
+  for (unsigned dim = 0; dim < rank; ++dim) {
+    if (maxPartitionIndices[dim] >= 0 && localFactors[dim] == 1) {
+      localFactors[dim] = maxPartitionIndices[dim] + 1;
+    }
+    accumFactor *= localFactors[dim];
+    if (factors != nullptr)
+      factors->push_back(localFactors[dim]);
+  }
+  
   return accumFactor;
 }
 

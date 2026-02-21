@@ -52,6 +52,11 @@ Optional<std::pair<int64_t, int64_t>> getBoundOfAffineMap(AffineMap map,
 int64_t getPartitionFactors(MemRefType memrefType,
                             SmallVector<int64_t, 8> *factors = nullptr);
 
+/// Calculate partition factors by analyzing access operations in the function.
+/// This version is used when layout map doesn't contain partition information.
+int64_t getPartitionFactorsFromAccesses(Value memref, Operation *func,
+                                        SmallVector<int64_t, 8> *factors = nullptr);
+
 bool isFullyPartitioned(MemRefType memrefType);
 
 /// This is method for finding the number of child loops which immediatedly
