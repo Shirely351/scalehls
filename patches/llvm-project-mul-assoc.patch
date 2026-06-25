@@ -1,0 +1,199 @@
+diff --git a/mlir/include/mlir/IR/Operation.h b/mlir/include/mlir/IR/Operation.h
+index cd33ceb43fd6..6dd1b6ac81ef 100644
+--- a/mlir/include/mlir/IR/Operation.h
++++ b/mlir/include/mlir/IR/Operation.h
+@@ -596,7 +596,6 @@ public:
+   /// Emit an error with the op name prefixed, like "'dim' op " which is
+   /// convenient for verifiers.
+   InFlightDiagnostic emitOpError(const Twine &message = {});
+-
+   /// Emit an error about fatal conditions with this operation, reporting up to
+   /// any diagnostic handlers that may be listening.
+   InFlightDiagnostic emitError(const Twine &message = {});
+diff --git a/mlir/include/mlir/Transforms/Passes.h b/mlir/include/mlir/Transforms/Passes.h
+index a74f65a81583..44d157abfce2 100644
+--- a/mlir/include/mlir/Transforms/Passes.h
++++ b/mlir/include/mlir/Transforms/Passes.h
+@@ -13,7 +13,8 @@
+ 
+ #ifndef MLIR_TRANSFORMS_PASSES_H
+ #define MLIR_TRANSFORMS_PASSES_H
+-
++#include "mlir/Dialect/Func/IR/FuncOps.h"
++#include "mlir/Dialect/Arithmetic/IR/Arithmetic.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/LocationSnapshot.h"
+ #include "mlir/Transforms/ViewOpGraph.h"
+@@ -92,6 +93,10 @@ std::unique_ptr<Pass> createSymbolDCEPass();
+ std::unique_ptr<Pass>
+ createSymbolPrivatizePass(ArrayRef<std::string> excludeSymbols = {});
+ 
++
++///create a pass to perform multiplication reassociation
++std::unique_ptr<Pass> createMulAssocPass();
++
+ //===----------------------------------------------------------------------===//
+ // Registration
+ //===----------------------------------------------------------------------===//
+diff --git a/mlir/include/mlir/Transforms/Passes.td b/mlir/include/mlir/Transforms/Passes.td
+index 54f4094c7b4e..37102fde5b22 100644
+--- a/mlir/include/mlir/Transforms/Passes.td
++++ b/mlir/include/mlir/Transforms/Passes.td
+@@ -261,5 +261,9 @@ def ViewOpGraph : Pass<"view-op-graph"> {
+   ];
+   let constructor = "mlir::createPrintOpGraphPass()";
+ }
++def ReassociateMulF : Pass<"reassociate-mulf", "func::FuncOp"> {
++  let summary = "Reassociate chained mulf expressions";
++  let constructor = "mlir::createMulAssocPass()";
++}
+ 
+ #endif // MLIR_TRANSFORMS_PASSES
+diff --git a/mlir/lib/Dialect/Affine/Analysis/LoopAnalysis.cpp b/mlir/lib/Dialect/Affine/Analysis/LoopAnalysis.cpp
+index 0620a593d206..3369c844a48a 100644
+--- a/mlir/lib/Dialect/Affine/Analysis/LoopAnalysis.cpp
++++ b/mlir/lib/Dialect/Affine/Analysis/LoopAnalysis.cpp
+@@ -83,8 +83,8 @@ void mlir::getTripCountMapAndOperands(
+ Optional<uint64_t> mlir::getConstantTripCount(AffineForOp forOp) {
+   SmallVector<Value, 4> operands;
+   AffineMap map;
++  
+   getTripCountMapAndOperands(forOp, &map, &operands);
+-
+   if (!map)
+     return None;
+ 
+diff --git a/mlir/lib/Dialect/Affine/Utils/LoopUtils.cpp b/mlir/lib/Dialect/Affine/Utils/LoopUtils.cpp
+index 20c2d7012302..1e3b85123c3f 100644
+--- a/mlir/lib/Dialect/Affine/Utils/LoopUtils.cpp
++++ b/mlir/lib/Dialect/Affine/Utils/LoopUtils.cpp
+@@ -109,7 +109,7 @@ getCleanupLoopLowerBound(AffineForOp forOp, unsigned unrollFactor,
+ }
+ 
+ /// Helper to replace uses of loop carried values (iter_args) and loop
+-/// yield values while promoting single iteration affine.for ops.
++/// yield values while promoting sinarithgle iteration affine.for ops.
+ static void replaceIterArgsAndYieldResults(AffineForOp forOp) {
+   // Replace uses of iter arguments with iter operands (initial values).
+   auto iterOperands = forOp.getIterOperands();
+diff --git a/mlir/lib/Transforms/CMakeLists.txt b/mlir/lib/Transforms/CMakeLists.txt
+index fef0feb379e5..13b41b428709 100644
+--- a/mlir/lib/Transforms/CMakeLists.txt
++++ b/mlir/lib/Transforms/CMakeLists.txt
+@@ -13,6 +13,7 @@ add_mlir_library(MLIRTransforms
+   SymbolDCE.cpp
+   SymbolPrivatize.cpp
+   ViewOpGraph.cpp
++  MulAssocRewrite.cpp
+ 
+   ADDITIONAL_HEADER_DIRS
+   ${MLIR_MAIN_INCLUDE_DIR}/mlir/Transforms
+@@ -27,4 +28,14 @@ add_mlir_library(MLIRTransforms
+   MLIRPass
+   MLIRSupport
+   MLIRTransformUtils
++  MLIRIR
++  MLIRRewrite
++  MLIRArithmetic
++  MLIRAffine
++  MLIRFunc
++  MLIRLinalg
++  MLIRMemRef
++  MLIRSCF
++  MLIRTensor
++  MLIRVector
+   )
+diff --git a/mlir/lib/Transforms/CSE.cpp b/mlir/lib/Transforms/CSE.cpp
+index 0570c910eb08..584a9cf3322d 100644
+--- a/mlir/lib/Transforms/CSE.cpp
++++ b/mlir/lib/Transforms/CSE.cpp
+@@ -264,6 +264,6 @@ void CSE::runOnOperation() {
+   // preserved.
+   markAnalysesPreserved<DominanceInfo, PostDominanceInfo>();
+   domInfo = nullptr;
+-}
++} 
+ 
+ std::unique_ptr<Pass> mlir::createCSEPass() { return std::make_unique<CSE>(); }
+diff --git a/mlir/lib/Transforms/MulAssocRewrite.cpp b/mlir/lib/Transforms/MulAssocRewrite.cpp
+new file mode 100644
+index 000000000000..1a28b6b0f000
+--- /dev/null
++++ b/mlir/lib/Transforms/MulAssocRewrite.cpp
+@@ -0,0 +1,62 @@
++//===- MulAssocRewrite.cpp - Reassociate chained mulf ---------------------===//
++//
++// A demo MLIR pass that rewrites (%arg0 * (%x * %y)) into ((%arg0 * %x) * %y).
++//
++//===----------------------------------------------------------------------===//
++
++#include "mlir/IR/PatternMatch.h"
++#include "mlir/Pass/Pass.h"
++#include "mlir/Dialect/Arithmetic/IR/Arithmetic.h"
++// #include "lib/Dialect/Async/Transforms/PassDetail.h"
++#include "mlir/Dialect/Func/IR/FuncOps.h"
++#include "mlir/Transforms/GreedyPatternRewriteDriver.h"
++
++using namespace mlir;
++
++namespace {
++    // using OpRewritePattern::OpRewritePattern;
++    struct MulAssocPattern : public OpRewritePattern<arith::MulFOp> {
++      // Explicit constructor for patterns.add with MLIRContext*.
++      explicit MulAssocPattern(MLIRContext *ctx)
++          : OpRewritePattern<arith::MulFOp>(ctx, /*benefit=*/1) {}
++    
++      LogicalResult matchAndRewrite(arith::MulFOp outerMul,
++                                    PatternRewriter &rewriter) const override {
++        Value lhs = outerMul.getLhs();
++        Value rhs = outerMul.getRhs();
++    
++        arith::MulFOp innerMul = rhs.getDefiningOp<arith::MulFOp>();
++        bool rhsIsInner = true;
++        if (!innerMul) {
++          innerMul = lhs.getDefiningOp<arith::MulFOp>();
++          rhsIsInner = false;
++        }
++        if (!innerMul)
++          return failure();
++    
++        Value other = rhsIsInner ? lhs : rhs;
++    
++        rewriter.setInsertionPoint(outerMul);
++        Value tmp = rewriter.create<arith::MulFOp>(
++            outerMul.getLoc(), other, innerMul.getLhs());
++        Value newMul =
++            rewriter.create<arith::MulFOp>(outerMul.getLoc(), tmp, innerMul.getRhs());
++    
++        rewriter.replaceOp(outerMul, newMul);
++        if (innerMul->use_empty())
++          rewriter.eraseOp(innerMul);
++        return success();
++      }
++    };
++
++struct MulAssocPass
++    : public PassWrapper<MulAssocPass, OperationPass<func::FuncOp>> {
++  StringRef getArgument() const final { return "reassociate-mulf"; }
++  StringRef getDescription() const final {
++    return "Reassociate chained mulf expressions";
++  }
++
++  void runOnOperation() override {
++    RewritePatternSet patterns(&getContext());
++    patterns.add<MulAssocPattern>(&getContext());
++    (void)applyPatternsAndFoldGreedily(getOperation(), std::move(patterns));
++  }
++};
++} // namespace
++
++namespace mlir {
++
++  std::unique_ptr<Pass> createMulAssocPass() {
++    return std::make_unique<MulAssocPass>();
++  }
++  std::unique_ptr<Pass> createReassociateMulFPass() {
++    return createMulAssocPass();
++  }
++  
++} // namespace mlir
