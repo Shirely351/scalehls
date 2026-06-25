@@ -87,6 +87,7 @@ bool scalehls::applyArrayPartition(Value array, ArrayRef<unsigned> factors,
   auto newType =
       MemRefType::get(arrayType.getShape(), arrayType.getElementType(),
                       layoutMap, arrayType.getMemorySpace());
+                      
 
   // Set new type.
   array.setType(newType);

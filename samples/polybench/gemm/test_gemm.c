@@ -12,3 +12,4 @@ void test_gemm(float alpha, float beta, float C[N][N], float A[N][N],
   }
 #pragma endscop
 }
+

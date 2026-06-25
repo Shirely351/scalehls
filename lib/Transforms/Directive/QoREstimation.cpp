@@ -29,10 +29,10 @@ void ScaleHLSEstimator::getPartitionIndices(Operation *op) {
   auto layoutMap = memrefType.getLayout().getAffineMap();
   if (layoutMap.isIdentity()) {
     auto partitionIndices = SmallVector<int64_t, 8>(memrefType.getRank(), 0);
+
     op->setAttr("partition_indices", builder.getI64ArrayAttr(partitionIndices));
     return;
   }
-
   AffineValueMap accessMap;
   access.getAccessMap(&accessMap);
 
@@ -104,6 +104,7 @@ void ScaleHLSEstimator::estimateLoadStoreTiming(Operation *op, int64_t begin) {
   }
 
   SmallVector<int64_t, 8> factors;
+  // llvm::errs() << "MemRefType1: " << memrefType << "\n";
   auto partitionNum = getPartitionFactors(memrefType, &factors);
   auto storageType = MemoryKind(memrefType.getMemorySpaceAsInt());
   auto partitionIndices = getIntArrayAttrValue(op, "partition_indices");
@@ -234,6 +235,8 @@ int64_t ScaleHLSEstimator::getResMinII(int64_t begin, int64_t end,
   for (auto &pair : map) {
     auto memref = pair.first;
     auto memrefType = memref.getType().cast<MemRefType>();
+    //打印memrefType
+    // llvm::errs() << "MemRefType2: " << memrefType << "\n";
     auto partitionNum = getPartitionFactors(memrefType);
     auto storageType = MemoryKind(memrefType.getMemorySpaceAsInt());
 
@@ -645,7 +648,9 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
 
     // Find the latest arrived successor depending on the current operation.
     for (auto user : op->getUsers()) {
-      auto sameLevelUser = getSameLevelDstOp(op, user);
+      Operation *sameLevelUser = getSameLevelDstOp(op, user);
+      // llvm::errs() << "User is  " << user << "\n";
+      // llvm::errs() << "User at same level: " << *sameLevelUser << "\n";
       opBegin = max(opBegin, getTiming(sameLevelUser).getEnd());
     }
 
@@ -664,8 +669,10 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
           // If the depOp has not been scheduled or its schedule level will not
           // impact the current operation's scheduling, stop and continue.
           auto sameLevelDstOp = getSameLevelDstOp(op, depOp);
+          // llvm::errs() << "operand  in same level user is : " << *sameLevelDstOp
+          //              << "\n";
           auto depOpTiming = getTiming(sameLevelDstOp);
-          if (!depOpTiming)
+          if (!depOpTiming)                            
             continue;
 
           auto depOpEnd = depOpTiming.getEnd();
@@ -681,7 +688,7 @@ TimingAttr ScaleHLSEstimator::estimateBlock(Block &block, int64_t begin) {
           }
 
           // Now both of the depOp and the current operation must be memory
-          // load/store operation.
+          // load/store operation.//多路复用器的大小
           auto opMuxSize = getMaxMuxSize(op);
           auto depOpMuxSize = getMaxMuxSize(depOp);
 
@@ -827,6 +834,7 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
     } else if (isa<memref::AllocaOp, memref::AllocOp>(op)) {
       auto memrefType = op->getResult(0).getType().cast<MemRefType>();
       if (memrefType.getNumElements() > 1) {
+        // llvm::errs() << "MemRefType3: " << memrefType << "\n";
         auto partitionNum = getPartitionFactors(memrefType);
         auto storageType = MemoryKind(memrefType.getMemorySpaceAsInt());
 
@@ -857,6 +865,7 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
       num = max(num, nameAndNum.second);
     }
   }
+//dsp的计算方法
   for (auto &nameAndNum : operatorNums)
     dspNum += dspUsageMap[nameAndNum.first()] * nameAndNum.second;
 

@@ -208,7 +208,7 @@ int64_t scalehls::getPartitionFactors(MemRefType memrefType,
   for (int64_t dim = 0; dim < memrefType.getRank(); ++dim) {
     int64_t factor = 1;
     auto expr = layoutMap.getResult(dim);
-
+    //布局映射的二进制表达式主要有mod运算、floordiv运算，add运算
     if (auto binaryExpr = expr.dyn_cast<AffineBinaryOpExpr>())
       if (auto rhsExpr = binaryExpr.getRHS().dyn_cast<AffineConstantExpr>()) {
         if (expr.getKind() == AffineExprKind::Mod)
