@@ -3,4 +3,6 @@ add_mlir_library(MLIRScaleHLSSupport
 
   LINK_LIBS PUBLIC
   MLIRHLS
+  MLIRAffineAnalysis
+  MLIRPresburger
   )
