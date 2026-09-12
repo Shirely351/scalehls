@@ -67,22 +67,23 @@ public:
   }
 
   /// Handle operations with profiled latency.
-#define HANDLE(OPTYPE, KEYNAME)                                                \
+#define HANDLE_RESOURCE(OPTYPE, KEYNAME, RESOURCEKEY)                          \
   bool visitOp(OPTYPE op, int64_t begin) {                                     \
     auto latency = latencyMap[KEYNAME] + 1;                                    \
     setTiming(op, begin, begin + latency, latency, 1);                         \
     for (unsigned i = 0; i < latency; ++i)                                     \
-      ++numOperatorMap[begin + i][KEYNAME];                                    \
-    ++totalNumOperatorMap[KEYNAME];                                            \
+      ++numOperatorMap[begin + i][RESOURCEKEY];                                \
+    ++totalNumOperatorMap[RESOURCEKEY];                                        \
     return true;                                                               \
   }
-  HANDLE(arith::AddFOp, "fadd");
-  HANDLE(arith::SubFOp, "fadd");
-  HANDLE(arith::MulFOp, "fmul");
-  HANDLE(arith::DivFOp, "fdiv");
-  HANDLE(arith::CmpFOp, "fcmp");
-  HANDLE(math::ExpOp, "fexp");
-#undef HANDLE
+  HANDLE_RESOURCE(arith::AddFOp, "fadd", "fadd");
+  // Frozen latency alias retained; resource lookup is separately explicit.
+  HANDLE_RESOURCE(arith::SubFOp, "fadd", "fsub");
+  HANDLE_RESOURCE(arith::MulFOp, "fmul", "fmul");
+  HANDLE_RESOURCE(arith::DivFOp, "fdiv", "fdiv");
+  HANDLE_RESOURCE(arith::CmpFOp, "fcmp", "fcmp");
+  HANDLE_RESOURCE(math::ExpOp, "fexp", "fexp");
+#undef HANDLE_RESOURCE
 
 private:
   /// LoadOp and StoreOp related methods.
@@ -119,6 +120,15 @@ private:
   using NumOperatorMap = DenseMap<int64_t, llvm::StringMap<int64_t>>;
   NumOperatorMap numOperatorMap;
   llvm::StringMap<int64_t> totalNumOperatorMap;
+  // Resource-only state; never used to change timing or dependency analysis.
+  struct DspRegion {
+    Operation *owner = nullptr;
+    int64_t requestedII = 1, predictedII = 1, value = 0;
+    bool complete = true;
+    llvm::StringMap<int64_t> rawOperations;
+  };
+  SmallVector<DspRegion, 8> dspRegions;
+  bool dspCostCoverageComplete = true;
 
   // Store the operator name to latency/DSP usage mapping.
   llvm::StringMap<int64_t> &latencyMap;

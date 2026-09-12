@@ -469,12 +469,48 @@ bool ScaleHLSEstimator::visitOp(AffineForOp op, int64_t begin) {
       // Once the loop is pipelined, the resource sharing scheme is different.
       // Specifically, all operators are shared inside of II cycles. Therefore,
       // we need to update the numOperatorMap here.
-      for (auto &pair : totalNumOperatorMap)
-        pair.second = (pair.second + II - 1) / II;
-
-      for (auto i = begin; i < end; ++i)
-        numOperatorMap.erase(i);
-      numOperatorMap[begin] = totalNumOperatorMap;
+      // Resource sharing assumes THIS emitted region's target schedule, as
+      // does the candidate resource model. Keep predicted minII above intact:
+      // this estimate is conditional on target II, not a timing guarantee.
+      // Do not reuse a mutable sibling/child total as this owner's raw work.
+      DspRegion region;
+      region.owner = op;
+      region.requestedII = std::max<int64_t>(1, targetII);
+      region.predictedII = II;
+      bool nestedPipeline = false;
+      op.walk([&](Operation *item) {
+        if (item == op.getOperation()) return;
+        if (auto child = dyn_cast<AffineForOp>(item))
+          if (auto directive = getLoopDirective(child))
+            if (directive.getPipeline()) nestedPipeline = true;
+        llvm::StringRef key;
+        if (isa<arith::AddFOp>(item)) key = "fadd";
+        else if (isa<arith::SubFOp>(item)) key = "fsub";
+        else if (isa<arith::MulFOp>(item)) key = "fmul";
+        else if (isa<arith::DivFOp>(item)) key = "fdiv";
+        else if (isa<arith::CmpFOp>(item)) key = "fcmp";
+        else if (isa<math::ExpOp>(item)) key = "fexp";
+        else return;
+        ++region.rawOperations[key]; // one visit per materialized MLIR op
+      });
+      // Never refold an already physical child with an outer loop's II.
+      if (nestedPipeline) {
+        dspCostCoverageComplete = false;
+      } else {
+        llvm::StringMap<int64_t> physical;
+        for (const auto &pair : region.rawOperations) {
+          auto count = (pair.second + region.requestedII - 1) / region.requestedII;
+          physical[pair.first()] = count;
+          auto cost = dspUsageMap.find(pair.first());
+          if (cost == dspUsageMap.end() || cost->second < 0) {
+            region.complete = false;
+            dspCostCoverageComplete = false;
+          } else region.value += count * cost->second;
+        }
+        for (auto i = begin; i < end; ++i) numOperatorMap.erase(i);
+        numOperatorMap[begin] = std::move(physical);
+        dspRegions.push_back(std::move(region));
+      }
       return true;
     }
 
@@ -808,6 +844,9 @@ void ScaleHLSEstimator::initEstimator(Block &block) {
   // Clear global maps and scheduling information.
   memPortInfosMap.clear();
   numOperatorMap.clear();
+  totalNumOperatorMap.clear();
+  dspRegions.clear();
+  dspCostCoverageComplete = true;
 
   block.walk([&](Operation *op) {
     if (!isNoTouch(op)) {
@@ -864,8 +903,61 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
       num = max(num, nameAndNum.second);
     }
   }
-  for (auto &nameAndNum : operatorNums)
-    dspNum += dspUsageMap[nameAndNum.first()] * nameAndNum.second;
+  for (auto &nameAndNum : operatorNums) {
+    auto cost = dspUsageMap.find(nameAndNum.first());
+    if (cost == dspUsageMap.end() || cost->second < 0)
+      dspCostCoverageComplete = false;
+    else dspNum += cost->second * nameAndNum.second;
+  }
+  // Time-indexed maxima are not proof of hardware sharing across regions.
+  // Preserve the partial estimate and known-owner floor without inventing a
+  // sum or a complete top-level count when ownership cannot be established.
+  unsigned nonzeroOwners = 0;
+  int64_t knownOwnerFloor = 0;
+  auto builder = Builder(funcOrLoop);
+  SmallVector<Attribute, 8> owners;
+  for (const auto &r : dspRegions) {
+    if (r.owner != funcOrLoop && !funcOrLoop->isAncestor(r.owner)) continue;
+    if (r.value || !r.complete) ++nonzeroOwners;
+    if (r.complete) knownOwnerFloor = std::max(knownOwnerFloor, r.value);
+    unsigned ownerIndex=0, loopIndex=0;
+    funcOrLoop->walk([&](AffineForOp l) {
+      if (l.getOperation()==r.owner) ownerIndex=loopIndex;
+      ++loopIndex;
+    });
+    SmallVector<NamedAttribute, 8> counts;
+    for (const auto &kv : r.rawOperations)
+      counts.push_back(builder.getNamedAttr(kv.first(), builder.getI64IntegerAttr(kv.second)));
+    owners.push_back(builder.getDictionaryAttr({
+      builder.getNamedAttr("owner_loop_index", builder.getI64IntegerAttr(ownerIndex)),
+      builder.getNamedAttr("raw_operations", builder.getDictionaryAttr(counts)),
+      builder.getNamedAttr("requested_ii", builder.getI64IntegerAttr(r.requestedII)),
+      builder.getNamedAttr("predicted_ii", builder.getI64IntegerAttr(r.predictedII)),
+      builder.getNamedAttr("dsp", builder.getI64IntegerAttr(r.value)),
+      builder.getNamedAttr("complete", builder.getBoolAttr(r.complete))}));
+  }
+  bool coverageComplete = dspCostCoverageComplete && nonzeroOwners <= 1;
+  funcOrLoop->walk([&](Operation *item) {
+    if (isa<func::CallOp>(item) || isNoTouch(item)) coverageComplete = false;
+    // A complete single-owner result requires that no recognized arithmetic
+    // operation is outside that owner's region. Time overlap alone cannot
+    // establish ownership or justify sharing with a non-pipelined operation.
+    if (isa<arith::AddFOp, arith::SubFOp, arith::MulFOp, arith::DivFOp,
+            arith::CmpFOp, math::ExpOp>(item)) {
+      bool owned = false;
+      for (const auto &r : dspRegions)
+        if (r.owner->isAncestor(item)) owned = true;
+      if (!owned) coverageComplete = false;
+    }
+  });
+  if (coverageComplete && nonzeroOwners == 1)
+    dspNum = std::max(dspNum, knownOwnerFloor);
+  funcOrLoop->setAttr("dsp_scope_complete", builder.getBoolAttr(coverageComplete));
+  funcOrLoop->setAttr("dsp_known_owner_floor", builder.getI64IntegerAttr(knownOwnerFloor));
+  funcOrLoop->setAttr("dsp_regions", builder.getArrayAttr(owners));
+  funcOrLoop->setAttr("dsp_semantics", builder.getStringAttr(
+      coverageComplete ? "physical_estimate_conditional_on_owner_requested_ii"
+                       : "partial_estimate_unproven_cross_region_ownership"));
 
   return ResourceAttr::get(funcOrLoop->getContext(), 0, dspNum, bramNum);
 }
@@ -943,13 +1035,15 @@ void scalehls::getLatencyMap(llvm::json::Object *config,
 
 void scalehls::getDspUsageMap(llvm::json::Object *config,
                               llvm::StringMap<int64_t> &dspUsageMap) {
-  auto dspUsage = config->getObject("dsp_usage");
-
-  dspUsageMap["fadd"] = dspUsage->getInteger("fadd").getValueOr(2);
-  dspUsageMap["fmul"] = dspUsage->getInteger("fmul").getValueOr(3);
-  dspUsageMap["fdiv"] = dspUsage->getInteger("fdiv").getValueOr(0);
-  dspUsageMap["fcmp"] = dspUsage->getInteger("fcmp").getValueOr(0);
-  dspUsageMap["fexp"] = dspUsage->getInteger("fexp").getValueOr(7);
+  dspUsageMap.clear();
+  if (auto usage = config->getObject("dsp_usage")) {
+    for (auto name : {"fadd", "fsub", "fmul", "fdiv", "fcmp", "fexp"})
+      if (auto value = usage->getInteger(name)) dspUsageMap[name] = value.getValue();
+    // The frozen Estimator.h explicitly aliases SubFOp to fadd. Expose that
+    // existing implementation mapping, unless an explicit fsub cost exists.
+    if (!dspUsageMap.count("fsub") && dspUsageMap.count("fadd"))
+      dspUsageMap["fsub"] = dspUsageMap.lookup("fadd");
+  }
 }
 
 namespace {
