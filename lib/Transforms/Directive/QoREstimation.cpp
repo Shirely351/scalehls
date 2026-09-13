@@ -976,7 +976,10 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
   // Only resource-only annotations are cleared; II/timing inference is intact.
   for(auto key:{"native_lut_top","native_lut_complete","native_lut_components",
                 "native_lut_features","native_lut_regions","native_lut_memories",
-                "native_lut_gaps","native_lut_semantics","native_operator_pool"})
+                "native_lut_gaps","native_lut_semantics","native_operator_pool",
+                "native_lut_bindings","native_lut_binding_assumptions",
+                "native_lut_binding_hardware_verified","native_lut_port_schedule_diagnostic",
+                "native_lut_read_selectors","native_lut_port_plan"})
     func->removeAttr(key);
   initEstimator(func.front());
   DT = DominanceInfo(func);
