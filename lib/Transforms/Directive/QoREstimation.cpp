@@ -428,8 +428,11 @@ bool ScaleHLSEstimator::visitOp(AffineForOp op, int64_t begin) {
   // Set an attribute indicating the trip count. For now, we assume all loops
   // have static loop bound.
   auto optionalTripCount = getAverageTripCount(op);
-  if (!optionalTripCount)
+  if (!optionalTripCount) {
+    op->setAttr("native_estimation_gap", Builder(op).getStringAttr(
+        "dynamic_affine_trip_count_not_available"));
     return false;
+  }
   auto tripCount = optionalTripCount.getValue();
 
   // Estimate the contained loop block.
@@ -972,6 +975,8 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
 }
 
 void ScaleHLSEstimator::estimateFunc(FuncOp func) {
+  func->removeAttr("native_schedule_complete");
+  func->removeAttr("native_schedule_failure");
   // Do not retain a successful LUT result across a failed or changed query.
   // Only resource-only annotations are cleared; II/timing inference is intact.
   for(auto key:{"native_lut_top","native_lut_complete","native_lut_components",
@@ -990,8 +995,21 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
 
   // Recursively estimate blocks in the function.
   auto timing = estimateBlock(func.front());
-  if (!timing)
+  if (!timing) {
+    // A failed schedule used to leave ResourceAttr null (or stale). Native
+    // export/check callers then dereferenced it and crashed. -1 is an explicit
+    // unavailable sentinel, never a zero-resource estimate. Preserve requested
+    // directives; do not invent an achieved/predicted II or a loop trip count.
+    Builder b(func);
+    func->removeAttr("timing");
+    setResource(func, ResourceAttr::get(func.getContext(), -1, -1, -1));
+    func->setAttr("dsp_scope_complete", b.getBoolAttr(false));
+    func->setAttr("dsp_semantics", b.getStringAttr("unavailable_failed_native_schedule"));
+    func->setAttr("native_schedule_complete", b.getBoolAttr(false));
+    func->setAttr("native_schedule_failure", b.getStringAttr("unsupported_operation_or_dynamic_trip_count"));
     return;
+  }
+  func->setAttr("native_schedule_complete", Builder(func).getBoolAttr(true));
 
   auto latency = timing.getEnd() + 2;
   auto interval = latency;
