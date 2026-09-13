@@ -131,7 +131,9 @@ struct LutBankSpace {
 // Unlike partition_indices=-1, affine residues preserve stride and correlated
 // dimensions. This is resource-only; the legacy II scheduler is unchanged.
 LutBankSpace lutReachableBanks(Operation *op,MemRefType type,
-    const std::map<Value,int64_t,LutValueLess>& stableIds) {
+    const std::map<Value,int64_t,LutValueLess>& stableIds,
+    const std::map<Value,int64_t,LutValueLess>& fixedValues={},
+    const std::set<Value,LutValueLess>& nextValues={}) {
   SmallVector<int64_t,8> factors;getPartitionFactors(type,&factors);
   MemRefAccess access(op);AffineValueMap av;access.getAccessMap(&av);
   auto map=av.getAffineMap();SmallVector<Value,8> operands(av.getOperands().begin(),av.getOperands().end());
@@ -180,10 +182,15 @@ LutBankSpace lutReachableBanks(Operation *op,MemRefType type,
     std::vector<int64_t> initial;for(unsigned d=0;d<factors.size();++d)initial.push_back(mod(lines[d].constant,factors[d]));states.insert(initial);
     for(unsigned v=0;v<operands.size();++v) {
       int64_t step=1,start=0,trips=-1;
-      if(isForInductionVar(operands[v])) {
+      auto fixed=fixedValues.find(operands[v]);
+      if(fixed!=fixedValues.end()) {start=fixed->second;trips=1;}
+      else if(isForInductionVar(operands[v])) {
         auto loop=getForInductionVarOwner(operands[v]);step=loop.getStep();
         if(loop.hasConstantLowerBound()&&loop.hasConstantUpperBound()) {
           start=loop.getConstantLowerBound();trips=std::max<int64_t>(0,(loop.getConstantUpperBound()-start+step-1)/step);
+          // The carry phase only exists when a successor iteration exists.
+          // Its value is old-IV+step, never an out-of-range final iteration.
+          if(nextValues.count(operands[v])){start+=step;trips=std::max<int64_t>(0,trips-1);}
         } else result.exact=false;
       } else if(auto c=operands[v].getDefiningOp<arith::ConstantIndexOp>()){start=c.value();trips=1;}
       else result.exact=false;
@@ -389,6 +396,8 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   struct FlattenedRead {
     int owner; Value memory; std::string expression;
     std::vector<int64_t> banks; int64_t loadLatency, loopDepth, operationId;
+    std::map<int64_t,std::set<std::string>> resetAddresses;
+    std::vector<int64_t> resetDimensions;
   };
   std::vector<FlattenedRead> flattenedReads;
   std::map<std::tuple<unsigned,int64_t,int>,std::string> lookaheadReadBanks;
@@ -518,9 +527,48 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
           for(auto v:operands)for(unsigned depth=0;depth<nest.size();++depth)
             if(v==nest[depth].getInductionVar()) {if(depth==0)inner=true;else outer=true;}
           int64_t latency=timing.getEnd()-timing.getBegin();
-          if(!inner&&outer&&latency>ownerII[id])
-            flattenedReads.push_back({id,a.memref,accessExpression,touched,latency,
-                                      static_cast<int64_t>(nest.size()),stableOperationIds[op]});
+          if(!inner&&outer&&latency>ownerII[id]) {
+            FlattenedRead read{id,a.memref,accessExpression,touched,latency,
+                               static_cast<int64_t>(nest.size()),stableOperationIds[op],{}, {}};
+            // A three-level rectangular flattening has another address phase
+            // when the middle IV resets while its parent advances. Recover
+            // that slice from the ORIGINAL affine domain, without cloning or
+            // changing its schedule. Only charge a distinct local address
+            // and bank-data tree where the reset really changes a bank's
+            // local address. Fully partitioned memories with identical local
+            // addresses must not acquire another copy merely for a new label.
+            bool middle=false,parent=false;
+            if(nest.size()==3)for(auto v:operands) {
+              middle|=v==nest[1].getInductionVar();
+              parent|=v==nest[2].getInductionVar();
+            }
+            if(middle&&parent&&bankSpace.exact) {
+              std::map<Value,int64_t,LutValueLess> resetIV;
+              resetIV[nest[1].getInductionVar()]=nest[1].getConstantLowerBound();
+              std::set<Value,LutValueLess> nextIV{nest[2].getInductionVar()};
+              auto reset=lutReachableBanks(op,t,stableValueIds,resetIV,nextIV);
+              if(reset.exact&&reset.coordinates.size()<bankSpace.coordinates.size()) {
+                for(auto &address:reset.conditionedAddresses) {
+                  auto current=bankSpace.conditionedAddresses.find(address.first);
+                  if(current==bankSpace.conditionedAddresses.end())continue;
+                  for(auto &value:address.second)
+                    if(!current->second.count(value))read.resetAddresses[address.first].insert(value);
+                }
+                // Do not assume a Cartesian selector from a partial or
+                // correlated footprint. Reuse the existing explicit tree
+                // definition only if every reset bank owns a changed address.
+                if(read.resetAddresses.size()==reset.coordinates.size()) {
+                  int64_t rectangular=1;
+                  for(auto count:reset.dimensionCounts) {
+                    rectangular*=count;if(count>1)read.resetDimensions.push_back(count);
+                  }
+                  if(rectangular!=static_cast<int64_t>(reset.coordinates.size()))
+                    read.resetDimensions={static_cast<int64_t>(reset.coordinates.size())};
+                } else {read.resetAddresses.clear();read.resetDimensions.clear();}
+              }
+            }
+            flattenedReads.push_back(std::move(read));
+          }
         }
         int64_t wait=0;
         if(auto timing=lutResourceTiming(op)) {
@@ -842,7 +890,8 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   std::map<std::pair<unsigned,int64_t>,PortClients> plannedPorts;
   std::map<unsigned,int64_t> maxOwnerAddresses,multiAddressBanks;
   SmallVector<Attribute,8> flattenedPrefetchAttrs;
-  double flattenedLookaheadReadMux=0;
+  double flattenedLookaheadReadMux=0,flattenedResetReadMux=0;
+  std::map<std::tuple<unsigned,int64_t,int>,std::set<std::string>> resetReadAddresses;
   std::set<std::pair<int,unsigned>> plannedLookaheadOwners;
   for(auto &read:flattenedReads) {
     auto key=std::make_pair(read.owner,read.memory);
@@ -859,6 +908,12 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     double nextTree=0;
     for(auto &tree:readSelectorTrees[key])nextTree+=lutSelectorTree32(tree.second);
     flattenedLookaheadReadMux+=nextTree;
+    double resetTree=lutSelectorTree32(read.resetDimensions);
+    flattenedResetReadMux+=resetTree;
+    SmallVector<Attribute,8> resetBankIds;
+    for(auto &address:read.resetAddresses)
+      {resetReadAddresses[{memid,address.first,read.owner}]=address.second;
+       resetBankIds.push_back(b.getI64IntegerAttr(address.first));}
     flattenedPrefetchAttrs.push_back(b.getDictionaryAttr({
       b.getNamedAttr("owner_id",b.getI64IntegerAttr(read.owner)),
       b.getNamedAttr("memory_id",b.getI64IntegerAttr(memid)),
@@ -868,6 +923,10 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       b.getNamedAttr("requested_ii",b.getI64IntegerAttr(ownerII[read.owner])),
       b.getNamedAttr("native_load_latency",b.getI64IntegerAttr(read.loadLatency)),
       b.getNamedAttr("additional_next_port_tree_lut",b.getF64FloatAttr(nextTree)),
+      b.getNamedAttr("reset_address_banks",b.getI64IntegerAttr(read.resetAddresses.size())),
+      b.getNamedAttr("reset_bank_ids",b.getArrayAttr(resetBankIds)),
+      b.getNamedAttr("additional_reset_port_tree_lut",b.getF64FloatAttr(resetTree)),
+      b.getNamedAttr("reset_ownership",b.getStringAttr("middle_IV_lower_bound_parent_IV_plus_step_with_legal_successor_distinct_current_port_address")),
       b.getNamedAttr("address_relation",b.getStringAttr("inner_invariant_outer_varying_readonly_in_owner")),
       b.getNamedAttr("port_plan",b.getStringAttr("current_A_next_outer_iteration_B")),
       b.getNamedAttr("status",b.getStringAttr("observed_lowering_template_transfer_not_binding_guarantee"))}));
@@ -913,9 +972,13 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       const auto &address=ordered.front().address;
       p.addresses[0].insert({client,address});p.addresses[1].insert({client,address});
     }
+    auto reset=resetReadAddresses.find(kv.first);
+    if(reset!=resetReadAddresses.end())for(auto &address:reset->second)
+      p.addresses[0].insert({client,address});
   }
   assumptions.push_back(b.getStringAttr("external_bank_minimum_port_binding_uses_requested_period_and_native_accesses_not_measured_HLS_binding"));
   if(!flattenedPrefetchAttrs.empty())assumptions.push_back(b.getStringAttr("rectangular_flattened_readonly_outer_invariant_prefetch_uses_current_and_next_ports_under_observed_lowering_template"));
+  if(flattenedResetReadMux)assumptions.push_back(b.getStringAttr("middle_counter_reset_phase_uses_distinct_current_port_address_and_bank_tree_under_observed_flattening_template_not_binding_guarantee"));
   std::map<unsigned,double> phaseMux,secondaryEnable;std::map<unsigned,int64_t> secondPorts,overflows;
   std::map<unsigned,double> localAddressMux,localWriteDataMux;
   std::map<unsigned,int64_t> requestedOverflows;
@@ -969,7 +1032,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   for(auto &m:overflows)if(m.second)gap("predicted_memory_phase_exceeds_dual_port_model");
   if(rmwAddressHold)assumptions.push_back(b.getStringAttr("outlined_RMW_bank_private_address_hold_transfer_not_binding_guarantee"));
   if(!postMuxHeldValues.empty())assumptions.push_back(b.getStringAttr("post_mux_scalar_pipeline_data_delay_is_FF_storage_not_bank_private_LUT_selection"));
-  double total=nativePoolOps+controller+memControl+scheduledPortMux+internalAddressMux+internalWriteDataMux+secondaryReadEnable+dynamicMux+flattenedLookaheadReadMux+integerLogic+interfaceLut+operatorSteering+globalActivation+globalCounterHold+bankWriteEnable+rmwAddressHold+rmwPrefetchHold;
+  double total=nativePoolOps+controller+memControl+scheduledPortMux+internalAddressMux+internalWriteDataMux+secondaryReadEnable+dynamicMux+flattenedLookaheadReadMux+flattenedResetReadMux+integerLogic+interfaceLut+operatorSteering+globalActivation+globalCounterHold+bankWriteEnable+rmwAddressHold+rmwPrefetchHold;
   auto component=[&](StringRef k,double x){components.push_back(b.getNamedAttr(k,b.getF64FloatAttr(x)));};
   component("primitive_independent",independentOps);component("primitive_shared_scenario",peakOps);
   component("primitive_native_schedule_pool",nativePoolOps);component("axi_lite_interface",interfaceLut);
@@ -986,6 +1049,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   component("within_owner_address_mux",internalAddressMux);component("within_owner_write_data_mux",internalWriteDataMux);
   component("dynamic_read_mux",dynamicMux);component("integer_and_select",integerLogic);
   component("flattened_lookahead_read_mux",flattenedLookaheadReadMux);
+  component("flattened_reset_read_mux",flattenedResetReadMux);
   auto feature=[&](StringRef k,int64_t x){features.push_back(b.getNamedAttr(k,b.getI64IntegerAttr(x)));};
   feature("pipeline_regions",pipelineCount);feature("loops",loopCount);feature("counter_bits",loopCounterBits);feature("array_banks",bankTotal);feature("scalar_bits",scalarBits);feature("integer_ops",integerOps);feature("select_bits",selectBits);feature("unknown_ops",unknownOps);feature("maxf_ops",maxOps);
   feature("orchestration_loops",orchestrationLoops);feature("modelled_activation_states",activationStates);
