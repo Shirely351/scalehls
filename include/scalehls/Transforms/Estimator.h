@@ -22,6 +22,10 @@ void getLatencyMap(llvm::json::Object *config,
 void getDspUsageMap(llvm::json::Object *config,
                     llvm::StringMap<int64_t> &dspUsageMap);
 
+// Resource-only top-level LUT extraction. It consumes emitted IR and the
+// platform payload, never a backend report, and does not change the scheduler.
+void estimateNativeTopLut(FuncOp func, llvm::json::Object *config);
+
 //===----------------------------------------------------------------------===//
 // ScaleHLSEstimator Class Declaration
 //===----------------------------------------------------------------------===//

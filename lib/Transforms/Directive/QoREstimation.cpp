@@ -10,6 +10,7 @@
 #include "scalehls/Transforms/Passes.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include <iostream>
+#include "NativeTopLut.inc"
 
 using namespace std;
 using namespace mlir;
@@ -909,6 +910,14 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
       dspCostCoverageComplete = false;
     else dspNum += cost->second * nameAndNum.second;
   }
+  // Observed native schedule pool, exported for the resource-only LUT path.
+  // This retains the original sharing assumption; it is not evidence that
+  // Vitis must select that binding, and it does not alter DSP or timing.
+  SmallVector<NamedAttribute,8> nativeOperatorPool;
+  auto lutBuilder=Builder(funcOrLoop);
+  for(auto &kv:operatorNums)
+    nativeOperatorPool.push_back(lutBuilder.getNamedAttr(kv.first(),lutBuilder.getI64IntegerAttr(kv.second)));
+  funcOrLoop->setAttr("native_operator_pool",lutBuilder.getDictionaryAttr(nativeOperatorPool));
   // Time-indexed maxima are not proof of hardware sharing across regions.
   // Preserve the partial estimate and known-owner floor without inventing a
   // sum or a complete top-level count when ownership cannot be established.
@@ -963,6 +972,12 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
 }
 
 void ScaleHLSEstimator::estimateFunc(FuncOp func) {
+  // Do not retain a successful LUT result across a failed or changed query.
+  // Only resource-only annotations are cleared; II/timing inference is intact.
+  for(auto key:{"native_lut_top","native_lut_complete","native_lut_components",
+                "native_lut_features","native_lut_regions","native_lut_memories",
+                "native_lut_gaps","native_lut_semantics","native_operator_pool"})
+    func->removeAttr(key);
   initEstimator(func.front());
   DT = DominanceInfo(func);
 
@@ -1086,8 +1101,10 @@ struct QoREstimation : public scalehls::QoREstimationBase<QoREstimation> {
     // called by the top function, it will be estimated in the procedure of
     // estimating the top function.
     for (auto func : module.getOps<FuncOp>())
-      if (hasTopFuncAttr(func))
+      if (hasTopFuncAttr(func)) {
         ScaleHLSEstimator(latencyMap, dspUsageMap, true).estimateFunc(func);
+        estimateNativeTopLut(func, configObj);
+      }
   }
 };
 } // namespace
