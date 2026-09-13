@@ -19,6 +19,85 @@ struct LutAccessLess { bool operator()(const std::pair<int,Value>& a,const std::
 int64_t lutBits(int64_t n) {
   int64_t b=0; do {++b;n>>=1;} while(n>0);return b;
 }
+// Resource domain only: exact bounded enumeration of the values used in an
+// affine max/min boundary. No application names, backend values or new II
+// rule. Runtime scalars and domains beyond the cap remain explicitly unknown.
+struct LutLoopDomain {
+  bool exact=false, dynamic=false;
+  int64_t ivMin=0,ivMax=-1,minTrips=0,maxTrips=0,samples=0,bits=0;
+};
+LutLoopDomain lutLoopDomain(AffineForOp loop) {
+  LutLoopDomain result;
+  if(loop.hasConstantLowerBound()&&loop.hasConstantUpperBound()) {
+    result.exact=true;result.ivMin=loop.getConstantLowerBound();
+    result.ivMax=loop.getConstantUpperBound()-1;
+    result.maxTrips=std::max<int64_t>(0,(result.ivMax-result.ivMin+loop.getStep())/loop.getStep());
+    result.minTrips=result.maxTrips;result.samples=1;
+    result.bits=lutBits(std::max<int64_t>(1,loop.getConstantUpperBound()-result.ivMin));return result;
+  }
+  result.dynamic=true;
+  auto lb=loop.getLowerBoundMap(),ub=loop.getUpperBoundMap();
+  SmallVector<Value,8> lo(loop.getLowerBoundOperands()),hi(loop.getUpperBoundOperands());
+  fullyComposeAffineMapAndOperands(&lb,&lo);canonicalizeMapAndOperands(&lb,&lo);
+  fullyComposeAffineMapAndOperands(&ub,&hi);canonicalizeMapAndOperands(&ub,&hi);
+  std::map<Value,std::vector<int64_t>,LutValueLess> domains;
+  for(Value value:lo)domains[value]={};for(Value value:hi)domains[value]={};
+  uint64_t combinations=1;
+  for(auto &item:domains) {
+    if(auto c=item.first.getDefiningOp<arith::ConstantIndexOp>())item.second.push_back(c.value());
+    else if(isForInductionVar(item.first)) {
+      auto parent=getForInductionVarOwner(item.first);
+      if(!parent.hasConstantLowerBound()||!parent.hasConstantUpperBound())return result;
+      int64_t count=std::max<int64_t>(0,(parent.getConstantUpperBound()-parent.getConstantLowerBound()+parent.getStep()-1)/parent.getStep());
+      if(!count||count>65536||combinations>65536/static_cast<uint64_t>(count))return result;
+      for(int64_t x=parent.getConstantLowerBound();x<parent.getConstantUpperBound();x+=parent.getStep())item.second.push_back(x);
+    } else return result;
+    combinations*=item.second.size();if(combinations>65536)return result;
+  }
+  std::map<Value,int64_t,LutValueLess> assignment;
+  std::function<llvm::Optional<int64_t>(AffineExpr,AffineMap,ArrayRef<Value>)> eval;
+  eval=[&](AffineExpr e,AffineMap map,ArrayRef<Value> args)->llvm::Optional<int64_t>{
+    if(auto c=e.dyn_cast<AffineConstantExpr>())return c.getValue();
+    if(auto d=e.dyn_cast<AffineDimExpr>())return assignment.at(args[d.getPosition()]);
+    if(auto s=e.dyn_cast<AffineSymbolExpr>())return assignment.at(args[map.getNumDims()+s.getPosition()]);
+    auto bin=e.dyn_cast<AffineBinaryOpExpr>();if(!bin)return llvm::None;
+    auto a=eval(bin.getLHS(),map,args),b=eval(bin.getRHS(),map,args);if(!a||!b)return llvm::None;
+    __int128 n=0;
+    if(e.getKind()==AffineExprKind::Add)n=static_cast<__int128>(*a)+*b;
+    else if(e.getKind()==AffineExprKind::Mul)n=static_cast<__int128>(*a)* *b;
+    else {
+      if(*b<=0)return llvm::None;
+      int64_t q=*a/ *b,r=*a% *b;
+      if(e.getKind()==AffineExprKind::FloorDiv)n=q-(r<0);
+      else if(e.getKind()==AffineExprKind::CeilDiv)n=q+(r>0);
+      else if(e.getKind()==AffineExprKind::Mod)n=r<0?r+*b:r;
+      else return llvm::None;
+    }
+    if(n<INT64_MIN||n>INT64_MAX)return llvm::None;return static_cast<int64_t>(n);
+  };
+  std::vector<Value> variables;for(auto &d:domains)variables.push_back(d.first);
+  bool valid=true,nonempty=false;
+  result.ivMin=INT64_MAX;result.ivMax=INT64_MIN;result.minTrips=INT64_MAX;
+  std::function<void(unsigned)> enumerate=[&](unsigned depth){
+    if(depth<variables.size()) {auto v=variables[depth];for(auto x:domains[v]){assignment[v]=x;enumerate(depth+1);}return;}
+    int64_t lower=INT64_MIN,upper=INT64_MAX;
+    for(auto e:lb.getResults()){auto n=eval(e,lb,lo);if(!n){valid=false;return;}lower=std::max(lower,*n);}
+    for(auto e:ub.getResults()){auto n=eval(e,ub,hi);if(!n){valid=false;return;}upper=std::min(upper,*n);}
+    __int128 span=static_cast<__int128>(upper)-lower;
+    __int128 trip=span>0?(span+loop.getStep()-1)/loop.getStep():0;
+    if(trip>INT64_MAX||lower==INT64_MIN||upper==INT64_MAX){valid=false;return;}
+    int64_t trips=static_cast<int64_t>(trip);
+    ++result.samples;result.minTrips=std::min(result.minTrips,trips);result.maxTrips=std::max(result.maxTrips,trips);
+    if(trips){nonempty=true;result.ivMin=std::min(result.ivMin,lower);result.ivMax=std::max(result.ivMax,lower+(trips-1)*loop.getStep());}
+  };
+  enumerate(0);result.exact=valid&&nonempty;
+  if(result.exact)result.bits=lutBits(std::max(std::abs(result.ivMin),std::abs(result.ivMax)))+(result.ivMin<0);
+  return result;
+}
+TimingAttr lutResourceTiming(Operation *op) {
+  if(auto t=op->getAttrOfType<TimingAttr>("native_lut_resource_timing"))return t;
+  return getTiming(op);
+}
 // Recoverable, independent mem_P{1,2,4,8,16,32,64} calibration on this
 // platform: total LUT / P selectors = {0,9,17,33,65,148,273}.
 // Retain the <=16-input calibrated affine law. A larger non-power-of-two
@@ -185,7 +264,10 @@ StringRef lutOpName(Operation *op) {
 }
 void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   Builder b(f);SmallVector<NamedAttribute,16> components,features;
-  SmallVector<Attribute,16> gaps,regionAttrs,memoryAttrs,bindingAttrs,assumptions,portScheduleAttrs,selectorAttrs;
+  SmallVector<Attribute,16> gaps,regionAttrs,memoryAttrs,bindingAttrs,assumptions,portScheduleAttrs,selectorAttrs,dynamicDomains;
+  f->removeAttr("native_lut_dynamic_domains");
+  if(f->hasAttr("native_lut_resource_envelope"))assumptions.push_back(b.getStringAttr(
+    "resource_only_bounded_affine_envelope_native_pool_and_port_plan_not_original_II_or_latency_not_hardware_binding_proof"));
   auto gap=[&](StringRef why){gaps.push_back(b.getStringAttr(why));};
   auto usage=config ? config->getObject("lut_usage") : nullptr;
   if(!config || config->getString("board").getValueOr("")!="xc7a100t-csg324-1" ||
@@ -214,12 +296,30 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     nonpipelineMemoryOwnerIds[l.getOperation()]=-loopCount;
     if(l.hasConstantLowerBound() && l.hasConstantUpperBound())
       loopCounterBits+=lutBits(std::max<int64_t>(1,l.getConstantUpperBound()-l.getConstantLowerBound()));
-    else gap("dynamic_loop_bounds");
+    else {
+      auto domain=lutLoopDomain(l);
+      if(domain.exact) {
+        loopCounterBits+=domain.bits;
+        dynamicDomains.push_back(b.getDictionaryAttr({
+          b.getNamedAttr("iv_min",b.getI64IntegerAttr(domain.ivMin)),
+          b.getNamedAttr("iv_max",b.getI64IntegerAttr(domain.ivMax)),
+          b.getNamedAttr("min_trips",b.getI64IntegerAttr(domain.minTrips)),
+          b.getNamedAttr("max_trips",b.getI64IntegerAttr(domain.maxTrips)),
+          b.getNamedAttr("domain_samples",b.getI64IntegerAttr(domain.samples)),
+          b.getNamedAttr("counter_bits",b.getI64IntegerAttr(domain.bits))}));
+      }
+      else gap("dynamic_loop_bounds_not_statically_bounded");
+      // Exact bounds provide counter widths, not a calibrated cost for the
+      // extra runtime max/min/subtract boundary network. Do not price it zero.
+      gap("dynamic_bound_arithmetic_cost_not_calibrated");
+    }
     auto d=getLoopDirective(l);
     if(d && d.getPipeline()) {
       ownerIds[l]=++pipelineCount;ownerII[pipelineCount]=std::max<int64_t>(1,d.getTargetII());
       auto info=getLoopInfo(l);
       ownerScheduleII[pipelineCount]=std::max<int64_t>(ownerII[pipelineCount],info?info.getMinII():ownerII[pipelineCount]);
+      if(auto period=l->getAttrOfType<IntegerAttr>("native_lut_resource_period"))
+        ownerScheduleII[pipelineCount]=std::max(ownerII[pipelineCount],period.getInt());
     }
     if(d && d.getDataflow())gap("dataflow_ownership_not_modelled");
   });
@@ -295,6 +395,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       outlinedPipelineLoops.insert(l.getOperation());
       if(l.hasConstantLowerBound()&&l.hasConstantUpperBound())
         bits+=lutBits(std::max<int64_t>(1,l.getConstantUpperBound()-l.getConstantLowerBound()));
+      else {auto domain=lutLoopDomain(l);if(domain.exact)bits+=domain.bits;}
       auto p=dyn_cast_or_null<AffineForOp>(l->getParentOp());if(!p)break;
       unsigned children=0;for(auto &op:*p.getBody())if(isa<AffineForOp>(op))++children;
       if(children!=1)break;l=p;
@@ -372,16 +473,16 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       std::vector<int64_t> touched;
       for(auto &coordinate:bankSpace.coordinates){int64_t id=0;for(unsigned d=0;d<factors.size();++d)id=id*factors[d]+coordinate[d];touched.push_back(id);}
       int client=memoryOwner(op,id);int64_t cycle=0;
-      if(auto timing=getTiming(op))cycle=timing.getBegin();
+      if(auto timing=lutResourceTiming(op))cycle=timing.getBegin();
       if(auto load=dyn_cast<AffineLoadOp>(op)) {
         auto memoryKey=std::make_pair(id,stableMemoryIds[a.memref]);
         logicalReadClients[memoryKey].insert(accessExpression);
         int64_t wait=0;
-        if(auto timing=getTiming(op)) {
+        if(auto timing=lutResourceTiming(op)) {
           if(!firstOwnerRead.count(id)||timing.getBegin()<firstOwnerRead[id])firstOwnerRead[id]=timing.getBegin();
           int64_t firstConsume=-1;
           for(Operation *user:load.getResult().getUsers())
-            if(owner(user)==id&&!lutOpName(user).empty())if(auto consume=getTiming(user)) {
+            if(owner(user)==id&&!lutOpName(user).empty())if(auto consume=lutResourceTiming(user)) {
               wait=std::max<int64_t>(wait,consume.getBegin()-timing.getEnd());
               if(firstConsume<0||consume.getBegin()<firstConsume)firstConsume=consume.getBegin();
             }
@@ -457,7 +558,9 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     regionAttrs.push_back(b.getDictionaryAttr({b.getNamedAttr("owner_id",b.getI64IntegerAttr(r.first)),b.getNamedAttr("requested_ii",b.getI64IntegerAttr(ownerII[r.first])),b.getNamedAttr("read_ops",b.getI64IntegerAttr(nr)),b.getNamedAttr("unique_read_ops",b.getI64IntegerAttr(uniqueReads)),b.getNamedAttr("counter_bits",b.getI64IntegerAttr(regionCounterBits[r.first])),b.getNamedAttr("write_ops",b.getI64IntegerAttr(nw)),b.getNamedAttr("operator_units",b.getDictionaryAttr(ops)),b.getNamedAttr("lut",b.getF64FloatAttr(value))}));
   }
   for(auto &kv:peak)peakOps+=kv.second*cost(kv.first);
-  if(auto pool=f->getAttrOfType<DictionaryAttr>("native_operator_pool")) {
+  auto pool=f->getAttrOfType<DictionaryAttr>("native_operator_pool");
+  if(!pool)pool=f->getAttrOfType<DictionaryAttr>("native_lut_resource_operator_pool");
+  if(pool) {
     std::map<std::string,int64_t> allocated;
     for(auto kv:pool)allocated[kv.getName().strref().str()]=kv.getValue().cast<IntegerAttr>().getInt();
     // maxf was absent from the legacy DSP scheduler. Extend only the LUT
@@ -736,7 +839,9 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     b.getNamedAttr("second_port_banks",b.getI64IntegerAttr(secondPorts[m.second])),
     b.getNamedAttr("phase_overflow_slots",b.getI64IntegerAttr(overflows[m.second])),
     b.getNamedAttr("requested_ii_overflow_slots",b.getI64IntegerAttr(requestedOverflows[m.second])),
-    b.getNamedAttr("schedule_source",b.getStringAttr("existing_native_predicted_minII_not_HLS_achieved_II")),
+    b.getNamedAttr("schedule_source",b.getStringAttr(f->hasAttr("native_lut_resource_envelope")
+      ? "resource_only_bounded_envelope_schedule_not_original_predicted_minII"
+      : "existing_native_predicted_minII_not_HLS_achieved_II")),
     b.getNamedAttr("phase_port_mux_lut",b.getF64FloatAttr(phaseMux[m.second])),
     b.getNamedAttr("owner_local_address_mux_lut",b.getF64FloatAttr(localAddressMux[m.second])),
     b.getNamedAttr("owner_local_write_data_mux_lut",b.getF64FloatAttr(localWriteDataMux[m.second])),
@@ -768,6 +873,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   auto feature=[&](StringRef k,int64_t x){features.push_back(b.getNamedAttr(k,b.getI64IntegerAttr(x)));};
   feature("pipeline_regions",pipelineCount);feature("loops",loopCount);feature("counter_bits",loopCounterBits);feature("array_banks",bankTotal);feature("scalar_bits",scalarBits);feature("integer_ops",integerOps);feature("select_bits",selectBits);feature("unknown_ops",unknownOps);feature("maxf_ops",maxOps);
   feature("orchestration_loops",orchestrationLoops);feature("modelled_activation_states",activationStates);
+  if(!dynamicDomains.empty())f->setAttr("native_lut_dynamic_domains",b.getArrayAttr(dynamicDomains));
   f->setAttr("native_lut_top",b.getI64IntegerAttr(static_cast<int64_t>(std::ceil(total))));
   f->setAttr("native_lut_complete",b.getBoolAttr(gaps.empty()));
   f->setAttr("native_lut_components",b.getDictionaryAttr(components));

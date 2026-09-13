@@ -975,6 +975,12 @@ ResourceAttr ScaleHLSEstimator::calculateResource(Operation *funcOrLoop) {
 }
 
 void ScaleHLSEstimator::estimateFunc(FuncOp func) {
+  func->removeAttr("native_lut_resource_operator_pool");
+  func->removeAttr("native_lut_resource_envelope");
+  func.walk([&](Operation *op) {
+    op->removeAttr("native_lut_resource_timing");
+    op->removeAttr("native_lut_resource_period");
+  });
   func->removeAttr("native_schedule_complete");
   func->removeAttr("native_schedule_failure");
   // Do not retain a successful LUT result across a failed or changed query.
@@ -1007,6 +1013,55 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
     func->setAttr("dsp_semantics", b.getStringAttr("unavailable_failed_native_schedule"));
     func->setAttr("native_schedule_complete", b.getBoolAttr(false));
     func->setAttr("native_schedule_failure", b.getStringAttr("unsupported_operation_or_dynamic_trip_count"));
+    // A bounded affine domain can describe hardware without supplying an
+    // average trip count to the latency estimator. Analyze a private envelope
+    // clone with the unchanged scheduler. Copy ONLY resource annotations back:
+    // original bounds, directives, loop_info, timing and DSP remain untouched.
+    // This is a conditional resource plan, not an inferred dynamic-loop II.
+    bool dynamic=false, bounded=true;
+    SmallVector<LutLoopDomain,8> domains;
+    func.walk([&](AffineForOp loop) {
+      auto domain=lutLoopDomain(loop);domains.push_back(domain);
+      dynamic|=domain.dynamic;bounded&=domain.exact;
+    });
+    if(dynamic&&bounded&&!func->hasAttr("native_lut_resource_clone")) {
+      auto clone=cast<FuncOp>(func->clone());
+      clone->setAttr("native_lut_resource_clone",b.getUnitAttr());
+      unsigned index=0;
+      clone.walk([&](AffineForOp loop) {
+        auto domain=domains[index++];
+        if(domain.dynamic) {
+          loop.setConstantLowerBound(domain.ivMin);
+          loop.setConstantUpperBound(domain.ivMax+1);
+        }
+      });
+      ScaleHLSEstimator analysis(latencyMap,dspUsageMap,depAnalysis);
+      analysis.estimateFunc(clone);
+      auto pool=clone->getAttrOfType<DictionaryAttr>("native_operator_pool");
+      SmallVector<Operation *,32> originals,copies;
+      func.walk([&](Operation *op){originals.push_back(op);});
+      clone.walk([&](Operation *op){copies.push_back(op);});
+      if(pool&&originals.size()==copies.size()) {
+        func->setAttr("native_lut_resource_operator_pool",pool);
+        for(unsigned i=0;i<originals.size();++i) {
+          if(!isa<FuncOp,AffineForOp>(copies[i]))if(auto t=getTiming(copies[i]))
+            originals[i]->setAttr("native_lut_resource_timing",t);
+          if(auto loop=dyn_cast<AffineForOp>(copies[i]))
+            if(auto info=getLoopInfo(loop))
+              originals[i]->setAttr("native_lut_resource_period",b.getI64IntegerAttr(info.getMinII()));
+        }
+        SmallVector<Attribute,8> records;
+        for(auto domain:domains)if(domain.dynamic)records.push_back(b.getDictionaryAttr({
+          b.getNamedAttr("iv_min",b.getI64IntegerAttr(domain.ivMin)),
+          b.getNamedAttr("iv_max",b.getI64IntegerAttr(domain.ivMax)),
+          b.getNamedAttr("min_trips",b.getI64IntegerAttr(domain.minTrips)),
+          b.getNamedAttr("max_trips",b.getI64IntegerAttr(domain.maxTrips)),
+          b.getNamedAttr("domain_samples",b.getI64IntegerAttr(domain.samples)),
+          b.getNamedAttr("counter_bits",b.getI64IntegerAttr(domain.bits))}));
+        func->setAttr("native_lut_resource_envelope",b.getArrayAttr(records));
+      }
+      clone.erase();
+    }
     return;
   }
   func->setAttr("native_schedule_complete", Builder(func).getBoolAttr(true));
