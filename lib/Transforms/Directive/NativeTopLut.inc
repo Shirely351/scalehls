@@ -264,11 +264,18 @@ StringRef lutOpName(Operation *op) {
 }
 void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   Builder b(f);SmallVector<NamedAttribute,16> components,features;
-  SmallVector<Attribute,16> gaps,regionAttrs,memoryAttrs,bindingAttrs,assumptions,portScheduleAttrs,selectorAttrs,dynamicDomains;
+  SmallVector<Attribute,16> gaps,regionAttrs,memoryAttrs,bindingAttrs,assumptions,portScheduleAttrs,selectorAttrs,dynamicDomains,controlRegionAttrs;
   f->removeAttr("native_lut_dynamic_domains");
   if(f->hasAttr("native_lut_resource_envelope"))assumptions.push_back(b.getStringAttr(
     "resource_only_bounded_affine_envelope_native_pool_and_port_plan_not_original_II_or_latency_not_hardware_binding_proof"));
   auto gap=[&](StringRef why){gaps.push_back(b.getStringAttr(why));};
+  // The rectangular analysis envelope contains iterations absent from a
+  // nonrectangular original domain. Even exact extremal bounds cannot prove
+  // that its modulo schedule, dependencies or operator binding transfer back.
+  // Keep this independent from pricing runtime boundary arithmetic: adding a
+  // boundary cost later must not silently certify the conditional clone plan.
+  if(f->hasAttr("native_lut_resource_envelope"))
+    gap("dynamic_domain_schedule_transfer_not_proven");
   auto usage=config ? config->getObject("lut_usage") : nullptr;
   if(!config || config->getString("board").getValueOr("")!="xc7a100t-csg324-1" ||
      config->getString("frequency").getValueOr("")!="100MHz")
@@ -379,6 +386,12 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   std::map<std::tuple<unsigned,int64_t,int,int64_t>,PortDemand> requestedPortDemands;
   struct AddressClient { std::string address,data; int64_t cycle; bool write; };
   std::map<std::tuple<unsigned,int64_t,int>,std::vector<AddressClient>> bankAddressClients;
+  struct FlattenedRead {
+    int owner; Value memory; std::string expression;
+    std::vector<int64_t> banks; int64_t loadLatency, loopDepth, operationId;
+  };
+  std::vector<FlattenedRead> flattenedReads;
+  std::map<std::tuple<unsigned,int64_t,int>,std::string> lookaheadReadBanks;
   std::map<std::pair<int,unsigned>,std::set<int64_t>> physicalWriteBanks;
   std::map<std::pair<int,unsigned>,int64_t> logicalWriteCount;
   std::map<std::pair<int,unsigned>,std::set<int64_t>> physicalReadBanks,waitingReadBanks;
@@ -484,6 +497,31 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       if(auto load=dyn_cast<AffineLoadOp>(op)) {
         auto memoryKey=std::make_pair(id,stableMemoryIds[a.memref]);
         logicalReadClients[memoryKey].insert(accessExpression);
+        // A rectangular flattened pipeline can issue the next outer-row
+        // invariant read while the current row finishes. A static address
+        // expression is not, in that lowering, the complete port client set.
+        // Recover eligibility from the unchanged source domain and native
+        // load latency. This is a backend mapping model, not a required port
+        // count for every possible binding, and is exported as an assumption.
+        SmallVector<AffineForOp,4> nest;
+        for(Operation *p=op->getParentOp();p;p=p->getParentOp()) {
+          auto l=dyn_cast<AffineForOp>(p);if(!l)break;
+          if(!outlinedPipelineLoops.count(p)||!l.hasConstantLowerBound()||
+             !l.hasConstantUpperBound())break;
+          nest.push_back(l);
+        }
+        if(id>0&&nest.size()>1&&touched.size()>1)if(auto timing=lutResourceTiming(op)) {
+          auto map=load.getAffineMap();SmallVector<Value,8> operands(load.getMapOperands());
+          fullyComposeAffineMapAndOperands(&map,&operands);
+          canonicalizeMapAndOperands(&map,&operands);
+          bool inner=false,outer=false;
+          for(auto v:operands)for(unsigned depth=0;depth<nest.size();++depth)
+            if(v==nest[depth].getInductionVar()) {if(depth==0)inner=true;else outer=true;}
+          int64_t latency=timing.getEnd()-timing.getBegin();
+          if(!inner&&outer&&latency>ownerII[id])
+            flattenedReads.push_back({id,a.memref,accessExpression,touched,latency,
+                                      static_cast<int64_t>(nest.size()),stableOperationIds[op]});
+        }
         int64_t wait=0;
         if(auto timing=lutResourceTiming(op)) {
           int64_t lastConsume=-1;
@@ -545,6 +583,19 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   });
   double independentOps=0,peakOps=0,nativePoolOps=0;
   double calibratedPipeline=0;
+  // Observe the actual control inputs at both charging sites, including
+  // arithmetic-free copy/init pipelines absent from the arithmetic regions.
+  // Support is not inferred from a small total error or from application names.
+  auto recordControl=[&](int id,int64_t io,int64_t bits,double value,StringRef kind) {
+    controlRegionAttrs.push_back(b.getDictionaryAttr({
+      b.getNamedAttr("owner_id",b.getI64IntegerAttr(id)),
+      b.getNamedAttr("kind",b.getStringAttr(kind)),
+      b.getNamedAttr("io",b.getI64IntegerAttr(io)),
+      b.getNamedAttr("counter_bits",b.getI64IntegerAttr(bits)),
+      b.getNamedAttr("control_lut",b.getF64FloatAttr(value)),
+      b.getNamedAttr("io_within_calibration_range",b.getBoolAttr(io>=48&&io<=552)),
+      b.getNamedAttr("counter_within_calibration_range",b.getBoolAttr(bits>=8&&bits<=32))}));
+  };
   std::map<std::string,int64_t> peak,nativeUnits;std::map<std::string,std::map<int,int64_t>> operatorUsers;
   for(const auto &r:raw) {
     double value=0;SmallVector<NamedAttribute,8> ops;
@@ -559,8 +610,11 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       uniqueReads+=writes[access.first] ? access.second : readExpressions[access.first].size();
     }
     for(auto &access:writes)if(access.first.first==r.first)nw+=access.second;
-    if(r.first>0)
-      calibratedPipeline+=7.759654937505454*(uniqueReads+nw)+60.20401174991821*regionCounterBits[r.first];
+    if(r.first>0) {
+      double value=7.759654937505454*(uniqueReads+nw)+60.20401174991821*regionCounterBits[r.first];
+      calibratedPipeline+=value;
+      recordControl(r.first,uniqueReads+nw,regionCounterBits[r.first],value,"arithmetic_pipeline");
+    }
     regionAttrs.push_back(b.getDictionaryAttr({b.getNamedAttr("owner_id",b.getI64IntegerAttr(r.first)),b.getNamedAttr("requested_ii",b.getI64IntegerAttr(ownerII[r.first])),b.getNamedAttr("read_ops",b.getI64IntegerAttr(nr)),b.getNamedAttr("unique_read_ops",b.getI64IntegerAttr(uniqueReads)),b.getNamedAttr("counter_bits",b.getI64IntegerAttr(regionCounterBits[r.first])),b.getNamedAttr("write_ops",b.getI64IntegerAttr(nw)),b.getNamedAttr("operator_units",b.getDictionaryAttr(ops)),b.getNamedAttr("lut",b.getF64FloatAttr(value))}));
   }
   for(auto &kv:peak)peakOps+=kv.second*cost(kv.first);
@@ -673,7 +727,9 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     int64_t io=0;
     for(auto &a:reads)if(a.first.first==id.first)io+=writes[a.first]?a.second:readExpressions[a.first].size();
     for(auto &a:writes)if(a.first.first==id.first)io+=a.second;
-    calibratedPipeline+=7.759654937505454*io+60.20401174991821*regionCounterBits[id.first];
+    double value=7.759654937505454*io+60.20401174991821*regionCounterBits[id.first];
+    calibratedPipeline+=value;
+    recordControl(id.first,io,regionCounterBits[id.first],value,"non_arithmetic_pipeline");
   }
   int64_t containedBits=0;for(auto &r:regionCounterBits)containedBits+=r.second;
   double controller=calibratedPipeline+1.5*std::max<int64_t>(0,loopCounterBits-containedBits);
@@ -785,6 +841,37 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   };
   std::map<std::pair<unsigned,int64_t>,PortClients> plannedPorts;
   std::map<unsigned,int64_t> maxOwnerAddresses,multiAddressBanks;
+  SmallVector<Attribute,8> flattenedPrefetchAttrs;
+  double flattenedLookaheadReadMux=0;
+  std::set<std::pair<int,unsigned>> plannedLookaheadOwners;
+  for(auto &read:flattenedReads) {
+    auto key=std::make_pair(read.owner,read.memory);
+    // Only the recovered cross-region mutable-memory template is supported:
+    // one readonly address in this owner, at least one different writer.
+    // Same-owner writes require a dependence/prefetch proof not provided here.
+    if(writes[key]||writeOwners[read.memory].empty()||readExpressions[key].size()!=1)continue;
+    unsigned memid=stableMemoryIds[read.memory];
+    if(!plannedLookaheadOwners.insert({read.owner,memid}).second)continue;
+    for(auto bank:read.banks)lookaheadReadBanks[{memid,bank,read.owner}]=read.expression;
+    // A/B current/next data are distinct inputs to the flattened consumer.
+    // The ordinary SSA read already owns the current tree; add exactly one
+    // next-port tree, not one tree per use, iteration, or reachable bank.
+    double nextTree=0;
+    for(auto &tree:readSelectorTrees[key])nextTree+=lutSelectorTree32(tree.second);
+    flattenedLookaheadReadMux+=nextTree;
+    flattenedPrefetchAttrs.push_back(b.getDictionaryAttr({
+      b.getNamedAttr("owner_id",b.getI64IntegerAttr(read.owner)),
+      b.getNamedAttr("memory_id",b.getI64IntegerAttr(memid)),
+      b.getNamedAttr("read_operation_id",b.getI64IntegerAttr(read.operationId)),
+      b.getNamedAttr("banks",b.getI64IntegerAttr(read.banks.size())),
+      b.getNamedAttr("rectangular_loop_depth",b.getI64IntegerAttr(read.loopDepth)),
+      b.getNamedAttr("requested_ii",b.getI64IntegerAttr(ownerII[read.owner])),
+      b.getNamedAttr("native_load_latency",b.getI64IntegerAttr(read.loadLatency)),
+      b.getNamedAttr("additional_next_port_tree_lut",b.getF64FloatAttr(nextTree)),
+      b.getNamedAttr("address_relation",b.getStringAttr("inner_invariant_outer_varying_readonly_in_owner")),
+      b.getNamedAttr("port_plan",b.getStringAttr("current_A_next_outer_iteration_B")),
+      b.getNamedAttr("status",b.getStringAttr("observed_lowering_template_transfer_not_binding_guarantee"))}));
+  }
   // Resource-only minimum port binding under the unchanged requested issue
   // period. Distinct expressions sharing an owner are NOT one address client.
   // Requested throughput, native cycle order, and read/write ownership stay
@@ -818,8 +905,17 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
       p.addresses[port].insert({client,a.address});
       if(a.write)p.data[port].insert({client,a.data});
     }
+    if(lookaheadReadBanks.count(kv.first)) {
+      // Preserve both lifetime phases even though the affine source has only
+      // one load. This adds the owner to B's shared ADDRESS/ENABLE selectors;
+      // it does not duplicate load data, write clients, or operator instances.
+      p.read[0].insert(client);p.read[1].insert(client);
+      const auto &address=ordered.front().address;
+      p.addresses[0].insert({client,address});p.addresses[1].insert({client,address});
+    }
   }
   assumptions.push_back(b.getStringAttr("external_bank_minimum_port_binding_uses_requested_period_and_native_accesses_not_measured_HLS_binding"));
+  if(!flattenedPrefetchAttrs.empty())assumptions.push_back(b.getStringAttr("rectangular_flattened_readonly_outer_invariant_prefetch_uses_current_and_next_ports_under_observed_lowering_template"));
   std::map<unsigned,double> phaseMux,secondaryEnable;std::map<unsigned,int64_t> secondPorts,overflows;
   std::map<unsigned,double> localAddressMux,localWriteDataMux;
   std::map<unsigned,int64_t> requestedOverflows;
@@ -873,7 +969,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   for(auto &m:overflows)if(m.second)gap("predicted_memory_phase_exceeds_dual_port_model");
   if(rmwAddressHold)assumptions.push_back(b.getStringAttr("outlined_RMW_bank_private_address_hold_transfer_not_binding_guarantee"));
   if(!postMuxHeldValues.empty())assumptions.push_back(b.getStringAttr("post_mux_scalar_pipeline_data_delay_is_FF_storage_not_bank_private_LUT_selection"));
-  double total=nativePoolOps+controller+memControl+scheduledPortMux+internalAddressMux+internalWriteDataMux+secondaryReadEnable+dynamicMux+integerLogic+interfaceLut+operatorSteering+globalActivation+globalCounterHold+bankWriteEnable+rmwAddressHold+rmwPrefetchHold;
+  double total=nativePoolOps+controller+memControl+scheduledPortMux+internalAddressMux+internalWriteDataMux+secondaryReadEnable+dynamicMux+flattenedLookaheadReadMux+integerLogic+interfaceLut+operatorSteering+globalActivation+globalCounterHold+bankWriteEnable+rmwAddressHold+rmwPrefetchHold;
   auto component=[&](StringRef k,double x){components.push_back(b.getNamedAttr(k,b.getF64FloatAttr(x)));};
   component("primitive_independent",independentOps);component("primitive_shared_scenario",peakOps);
   component("primitive_native_schedule_pool",nativePoolOps);component("axi_lite_interface",interfaceLut);
@@ -889,6 +985,7 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   component("cross_owner_port_mux",scheduledPortMux);component("secondary_read_enable_mux",secondaryReadEnable);
   component("within_owner_address_mux",internalAddressMux);component("within_owner_write_data_mux",internalWriteDataMux);
   component("dynamic_read_mux",dynamicMux);component("integer_and_select",integerLogic);
+  component("flattened_lookahead_read_mux",flattenedLookaheadReadMux);
   auto feature=[&](StringRef k,int64_t x){features.push_back(b.getNamedAttr(k,b.getI64IntegerAttr(x)));};
   feature("pipeline_regions",pipelineCount);feature("loops",loopCount);feature("counter_bits",loopCounterBits);feature("array_banks",bankTotal);feature("scalar_bits",scalarBits);feature("integer_ops",integerOps);feature("select_bits",selectBits);feature("unknown_ops",unknownOps);feature("maxf_ops",maxOps);
   feature("orchestration_loops",orchestrationLoops);feature("modelled_activation_states",activationStates);
@@ -898,6 +995,8 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   f->setAttr("native_lut_components",b.getDictionaryAttr(components));
   f->setAttr("native_lut_features",b.getDictionaryAttr(features));
   f->setAttr("native_lut_regions",b.getArrayAttr(regionAttrs));
+  f->setAttr("native_lut_control_regions",b.getArrayAttr(controlRegionAttrs));
+  f->setAttr("native_lut_flattened_prefetch",b.getArrayAttr(flattenedPrefetchAttrs));
   f->setAttr("native_lut_memories",b.getArrayAttr(memoryAttrs));
   f->setAttr("native_lut_bindings",b.getArrayAttr(bindingAttrs));
   f->setAttr("native_lut_binding_assumptions",b.getArrayAttr(assumptions));

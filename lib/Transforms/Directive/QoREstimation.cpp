@@ -990,7 +990,9 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
                 "native_lut_gaps","native_lut_semantics","native_operator_pool",
                 "native_lut_bindings","native_lut_binding_assumptions",
                 "native_lut_binding_hardware_verified","native_lut_port_schedule_diagnostic",
-                "native_lut_read_selectors","native_lut_port_plan"})
+                "native_lut_read_selectors","native_lut_port_plan",
+                "native_lut_control_regions","native_lut_flattened_prefetch",
+                "native_lut_dynamic_domains","native_lut_rmw_hold_candidates"})
     func->removeAttr(key);
   initEstimator(func.front());
   DT = DominanceInfo(func);
