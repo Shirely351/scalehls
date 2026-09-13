@@ -1024,6 +1024,9 @@ void ScaleHLSEstimator::estimateFunc(FuncOp func) {
       auto domain=lutLoopDomain(loop);domains.push_back(domain);
       dynamic|=domain.dynamic;bounded&=domain.exact;
     });
+    // The detached analysis clone cannot resolve module-level callees. Calls
+    // already lie outside this top-LUT model's supported ownership scope.
+    func.walk([&](func::CallOp){bounded=false;});
     if(dynamic&&bounded&&!func->hasAttr("native_lut_resource_clone")) {
       auto clone=cast<FuncOp>(func->clone());
       clone->setAttr("native_lut_resource_clone",b.getUnitAttr());
