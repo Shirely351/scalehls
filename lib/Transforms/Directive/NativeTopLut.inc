@@ -384,11 +384,12 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   std::map<std::pair<int,unsigned>,std::set<int64_t>> physicalReadBanks,waitingReadBanks;
   std::map<std::pair<int,unsigned>,std::set<std::string>> logicalReadClients,waitingReadClients;
   std::map<std::pair<int,unsigned>,int64_t> longestReadWait;
-  struct ReadLifetime {std::pair<int,unsigned> key;std::string expression;std::vector<int64_t> banks;int64_t latency,consume;};
-  std::vector<ReadLifetime> readLifetimes;std::map<int,int64_t> firstOwnerRead;
+  struct ReadLifetime {std::pair<int,unsigned> key;std::string expression;std::vector<int64_t> banks;int64_t ready,consume,valueId,bits;};
+  std::vector<ReadLifetime> readLifetimes;
   std::map<std::pair<int,unsigned>,std::set<int64_t>> prefetchedReadBanks;
   std::map<std::pair<int,unsigned>,std::set<std::string>> prefetchedReadClients;
   std::map<std::pair<int,unsigned>,int64_t> longestPrefetchWait;
+  std::map<std::pair<int,unsigned>,std::map<int64_t,int64_t>> postMuxHeldValues;
   for(auto &item:ownerIds) if(item.second>0) {
     auto l=cast<AffineForOp>(item.first);int64_t bits=0;
     while(l) {
@@ -397,6 +398,12 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
         bits+=lutBits(std::max<int64_t>(1,l.getConstantUpperBound()-l.getConstantLowerBound()));
       else {auto domain=lutLoopDomain(l);if(domain.exact)bits+=domain.bits;}
       auto p=dyn_cast_or_null<AffineForOp>(l->getParentOp());if(!p)break;
+      // A unique loop child does not prove a rectangular flattenable nest.
+      // Dynamic inner bounds depending on an outer IV retain their own
+      // counter owner; enclosing counters remain in root control. The exact
+      // domain envelope is for bit widths, not hardware replication/flattening.
+      if(!l.hasConstantLowerBound()||!l.hasConstantUpperBound()||
+         !p.hasConstantLowerBound()||!p.hasConstantUpperBound())break;
       unsigned children=0;for(auto &op:*p.getBody())if(isa<AffineForOp>(op))++children;
       if(children!=1)break;l=p;
     }
@@ -479,14 +486,13 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
         logicalReadClients[memoryKey].insert(accessExpression);
         int64_t wait=0;
         if(auto timing=lutResourceTiming(op)) {
-          if(!firstOwnerRead.count(id)||timing.getBegin()<firstOwnerRead[id])firstOwnerRead[id]=timing.getBegin();
-          int64_t firstConsume=-1;
+          int64_t lastConsume=-1;
           for(Operation *user:load.getResult().getUsers())
             if(owner(user)==id&&!lutOpName(user).empty())if(auto consume=lutResourceTiming(user)) {
               wait=std::max<int64_t>(wait,consume.getBegin()-timing.getEnd());
-              if(firstConsume<0||consume.getBegin()<firstConsume)firstConsume=consume.getBegin();
+              lastConsume=std::max(lastConsume,consume.getBegin());
             }
-          if(firstConsume>=0)readLifetimes.push_back({memoryKey,accessExpression,touched,timing.getEnd()-timing.getBegin(),firstConsume});
+          if(lastConsume>=0)readLifetimes.push_back({memoryKey,accessExpression,touched,timing.getEnd(),lastConsume,stableValueIds[load.getResult()],t.getElementTypeBitWidth()});
         }
         for(auto bank:touched)physicalReadBanks[memoryKey].insert(bank);
         if(wait>0){for(auto bank:touched)waitingReadBanks[memoryKey].insert(bank);waitingReadClients[memoryKey].insert(accessExpression);}
@@ -701,11 +707,14 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   double rmwAddressHold=0,rmwPrefetchHold=0;
   SmallVector<Attribute,16> holdDiagnostics;
   for(auto &access:readLifetimes) {
-    int64_t wait=access.consume-firstOwnerRead[access.key.first]-access.latency;
+    // A value cannot be available at some other load's earlier issue time.
+    // Native readiness and consumption belong to this very SSA definition.
+    int64_t wait=access.consume-access.ready;
     if(wait>0) {
       for(auto bank:access.banks)prefetchedReadBanks[access.key].insert(bank);
       prefetchedReadClients[access.key].insert(access.expression);
       longestPrefetchWait[access.key]=std::max(longestPrefetchWait[access.key],wait);
+      postMuxHeldValues[access.key][access.valueId]=access.bits;
     }
   }
   for(auto &kv:physicalWriteBanks) {
@@ -717,14 +726,19 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
     bankWriteEnable+=9*kv.second.size();
     if(kv.first.first>0&&physicalReadBanks.count(kv.first)) {
       int64_t extraReads=std::max<int64_t>(0,static_cast<int64_t>(waitingReadBanks[kv.first].size())-static_cast<int64_t>(waitingReadClients[kv.first].size()));
-      int64_t extraPrefetch=std::max<int64_t>(0,static_cast<int64_t>(prefetchedReadBanks[kv.first].size())-static_cast<int64_t>(prefetchedReadClients[kv.first].size()));
+      int64_t legacyBankPrefetch=std::max<int64_t>(0,static_cast<int64_t>(prefetchedReadBanks[kv.first].size())-static_cast<int64_t>(prefetchedReadClients[kv.first].size()));
+      int64_t heldBits=0;for(auto &v:postMuxHeldValues[kv.first])heldBits+=v.second;
       // RMW private bank channels are different from the shared row-address
       // vector of a read-only input / separate output memory. Count only the
       // expansion beyond logical accesses covered by the pipeline component.
-      // The 32-LUT hold-vector template is independent small-component
-      // evidence; the outlined RMW/private-prefetch binding is a declared
-      // structural prediction assumption, never a physical upper bound.
-      rmwAddressHold+=32*extra;rmwPrefetchHold+=32*extraPrefetch;
+      // Address channels are bank-private. A scalar load result, however,
+      // exists AFTER its read selector and is one SSA data value, not one
+      // value per reachable bank. Straight-line pipeline delay uses FFs;
+      // it creates no additional data-selection client. Existing read mux,
+      // explicit selects, and pipeline control already own their logic.
+      // This is not a zero-cost rule for address/feedback/conditional holds.
+      // The latter retain their own modeled terms or unsupported-structure gap.
+      rmwAddressHold+=32*extra;
       holdDiagnostics.push_back(b.getDictionaryAttr({
         b.getNamedAttr("owner_id",b.getI64IntegerAttr(kv.first.first)),b.getNamedAttr("memory_id",b.getI64IntegerAttr(kv.first.second)),
         b.getNamedAttr("write_banks",b.getI64IntegerAttr(kv.second.size())),b.getNamedAttr("logical_writes",b.getI64IntegerAttr(logicalWriteCount[kv.first])),
@@ -735,9 +749,13 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
         b.getNamedAttr("prefetch_read_clients",b.getI64IntegerAttr(prefetchedReadClients[kv.first].size())),
         b.getNamedAttr("max_prefetch_wait",b.getI64IntegerAttr(longestPrefetchWait[kv.first])),
         b.getNamedAttr("extra_address_channels_candidate",b.getI64IntegerAttr(extra)),b.getNamedAttr("extra_read_hold_channels_candidate",b.getI64IntegerAttr(extraReads)),
-        b.getNamedAttr("extra_prefetch_channels",b.getI64IntegerAttr(extraPrefetch)),
+        b.getNamedAttr("legacy_bank_prefetch_channels_diagnostic",b.getI64IntegerAttr(legacyBankPrefetch)),
+        b.getNamedAttr("extra_prefetch_channels",b.getI64IntegerAttr(0)),
+        b.getNamedAttr("post_mux_held_ssa_values",b.getI64IntegerAttr(postMuxHeldValues[kv.first].size())),
+        b.getNamedAttr("post_mux_held_value_bits_diagnostic_not_top_FF",b.getI64IntegerAttr(heldBits)),
+        b.getNamedAttr("data_hold_ownership",b.getStringAttr("one_post_mux_SSA_value_not_reachable_bank_copies")),
         b.getNamedAttr("address_hold_lut",b.getF64FloatAttr(32*extra)),
-        b.getNamedAttr("prefetch_hold_lut",b.getF64FloatAttr(32*extraPrefetch)),
+        b.getNamedAttr("prefetch_hold_lut",b.getF64FloatAttr(0)),
         b.getNamedAttr("applied_to_prediction",b.getBoolAttr(true))}));
     }
   }
@@ -853,7 +871,8 @@ void estimateNativeTopLut(FuncOp f, llvm::json::Object *config) {
   for(auto &m:localWriteDataMux)internalWriteDataMux+=m.second;
   for(auto &m:secondaryEnable)secondaryReadEnable+=m.second;
   for(auto &m:overflows)if(m.second)gap("predicted_memory_phase_exceeds_dual_port_model");
-  if(rmwAddressHold||rmwPrefetchHold)assumptions.push_back(b.getStringAttr("outlined_RMW_bank_private_hold_and_entry_prefetch_transfer_model_not_binding_guarantee"));
+  if(rmwAddressHold)assumptions.push_back(b.getStringAttr("outlined_RMW_bank_private_address_hold_transfer_not_binding_guarantee"));
+  if(!postMuxHeldValues.empty())assumptions.push_back(b.getStringAttr("post_mux_scalar_pipeline_data_delay_is_FF_storage_not_bank_private_LUT_selection"));
   double total=nativePoolOps+controller+memControl+scheduledPortMux+internalAddressMux+internalWriteDataMux+secondaryReadEnable+dynamicMux+integerLogic+interfaceLut+operatorSteering+globalActivation+globalCounterHold+bankWriteEnable+rmwAddressHold+rmwPrefetchHold;
   auto component=[&](StringRef k,double x){components.push_back(b.getNamedAttr(k,b.getF64FloatAttr(x)));};
   component("primitive_independent",independentOps);component("primitive_shared_scenario",peakOps);
